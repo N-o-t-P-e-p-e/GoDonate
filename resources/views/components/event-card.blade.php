@@ -1,0 +1,67 @@
+@props(['event'])
+
+@php
+    $pct = $event->fulfillmentPercentage();
+    $cover = $event->cover_image
+        ? (str_starts_with($event->cover_image, 'http') || str_starts_with($event->cover_image, '/images/')
+            ? $event->cover_image
+            : asset('storage/'.$event->cover_image))
+        : 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80';
+@endphp
+
+<article class="gd-card gd-card-hover p-0 overflow-hidden flex flex-col justify-between">
+    <div>
+        <div class="relative aspect-[16/10] bg-slate-100 border-b border-slate-100 overflow-hidden">
+            <img
+                src="{{ $cover }}"
+                alt="{{ $event->title }}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='/images/demo/event-sumba-library.svg';"
+                class="w-full h-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+            >
+            @if($event->category)
+                <span class="absolute top-3 right-3 gd-pill bg-white/95 backdrop-blur-xs text-slate-800 border-slate-200/80 shadow-xs">
+                    {{ $event->category->name }}
+                </span>
+            @endif
+        </div>
+
+        <div class="p-5 pb-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-medium text-blue-600 truncate">✓ {{ $event->foundation?->name }}</span>
+                @if($event->location)
+                    <span class="text-slate-400 shrink-0">{{ $event->location->province }}</span>
+                @endif
+            </div>
+
+            <h3 class="text-[17px] font-medium leading-snug tracking-tight text-slate-900">
+                <a href="{{ route('events.show', $event) }}" class="hover:text-blue-600 transition-colors">
+                    {{ $event->title }}
+                </a>
+            </h3>
+
+            <p class="text-[13.5px] text-slate-600 leading-relaxed line-clamp-2">
+                {{ $event->description }}
+            </p>
+        </div>
+    </div>
+
+    <div class="px-5 pb-5 pt-2 space-y-3.5">
+        <div>
+            <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-500">Kebutuhan terpenuhi</span>
+                <span class="font-medium text-slate-900">{{ $pct }}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-blue-600 transition-all" style="width: {{ $pct }}%"></div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+            <span class="text-xs text-slate-500">{{ number_format($event->beneficiary_count) }} penerima</span>
+            <a href="{{ route('events.show', $event) }}" class="text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors">
+                Lihat Detail →
+            </a>
+        </div>
+    </div>
+</article>

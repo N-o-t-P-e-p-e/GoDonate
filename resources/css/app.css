@@ -1,0 +1,341 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    /* Colors — Refined Architectural Light Theme */
+    --color-canvas: #f8f9fb;
+    --color-surface: #ffffff;
+    --color-panel: #f3f5f8;
+    --color-ink: #0f172a;
+    --color-ink-secondary: #334155;
+    --color-slate-body: #475569;
+    --color-muted: #64748b;
+    --color-subtle: #94a3b8;
+    --color-signal-blue: #2563eb;
+    --color-sky-soft: #eff6ff;
+    --color-mint: #059669;
+    --color-coral: #dc2626;
+    --color-obsidian: #111827;
+
+    /* Typography */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-inter: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+    --color-canvas: #f8f9fb;
+    --color-surface: #ffffff;
+    --color-panel: #f3f5f8;
+    --color-ink: #0f172a;
+    --color-signal-blue: #2563eb;
+    --border-hairline: rgba(15, 23, 42, 0.08);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        color-scheme: light;
+    }
+
+    body {
+        background-color: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-inter);
+        font-weight: 400;
+        font-feature-settings: "ss01" on, "ss03" on;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4 {
+        font-weight: 500;
+        color: #0f172a;
+    }
+
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    button:focus-visible,
+    a:focus-visible {
+        outline: 2px solid rgba(37, 99, 235, 0.45);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /* Wide, balanced container so content doesn't bunch in the middle */
+    .gd-container {
+        width: 100%;
+        max-width: 1320px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Frosted Sticky Nav Header (68px) */
+    .gd-nav {
+        height: 68px;
+        background-color: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+    }
+
+    /* Primary White Card Surface */
+    .gd-card {
+        background-color: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+    }
+
+    .gd-card-hover:hover {
+        border-color: rgba(15, 23, 42, 0.16);
+        box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Nested / Secondary Panel */
+    .gd-panel {
+        background-color: #f3f5f8;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        border-radius: 10px;
+        padding: 16px;
+    }
+
+    /* Elevated Frame for Hero Showcase */
+    .gd-mockup {
+        background-color: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        border-radius: 16px;
+        box-shadow:
+            0 20px 44px -16px rgba(15, 23, 42, 0.14),
+            0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    /* Primary Pill Button (Obsidian #111827 + white) */
+    .gd-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: #111827;
+        color: #ffffff;
+        border: 1px solid #111827;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+        transition: background-color 180ms ease, transform 180ms ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .gd-btn-primary:hover {
+        background-color: #1f2937;
+    }
+
+    /* Secondary Soft Blue Pill Button */
+    .gd-btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+        transition: background-color 180ms ease, border-color 180ms ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .gd-btn-ghost:hover {
+        background-color: #dbeafe;
+        border-color: #93c5fd;
+    }
+
+    /* Text Link Button */
+    .gd-btn-text {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background: transparent;
+        color: #334155;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        transition: color 180ms ease, background-color 180ms ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .gd-btn-text:hover {
+        color: #0f172a;
+        background-color: rgba(15, 23, 42, 0.05);
+    }
+
+    /* Outlined Secondary Button */
+    .gd-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        background-color: #ffffff;
+        color: #334155;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .gd-btn-outline:hover {
+        border-color: rgba(15, 23, 42, 0.28);
+        color: #0f172a;
+        background-color: #f8fafc;
+    }
+
+    /* Navigation Links */
+    .gd-nav-link {
+        display: inline-flex;
+        align-items: center;
+        color: #475569;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        transition: color 180ms ease, background-color 180ms ease;
+        text-decoration: none;
+    }
+
+    .gd-nav-link:hover {
+        color: #0f172a;
+        background-color: rgba(15, 23, 42, 0.04);
+    }
+
+    .gd-nav-link.active {
+        color: #1d4ed8;
+        background-color: #eff6ff;
+    }
+
+    /* Architectural Pill Badge */
+    .gd-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 9999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.3;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        background-color: #f1f5f9;
+        color: #334155;
+    }
+
+    /* Form Controls */
+    .gd-input {
+        width: 100%;
+        background-color: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.15);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 14px;
+        font-weight: 400;
+        color: #0f172a;
+        transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .gd-input::placeholder {
+        color: #94a3b8;
+    }
+
+    .gd-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        outline: none;
+    }
+
+    .gd-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+
+    /* Display Typography */
+    .gd-display-hero {
+        font-weight: 500;
+        font-size: 34px;
+        line-height: 1.1;
+        letter-spacing: -0.025em;
+        color: #0f172a;
+    }
+
+    @media (min-width: 768px) {
+        .gd-display-hero {
+            font-size: 48px;
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+        }
+    }
+
+    .gd-section-title {
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        color: #0f172a;
+    }
+
+    /* Clean Light Table */
+    .gd-table {
+        width: 100%;
+        text-align: left;
+        border-collapse: collapse;
+    }
+
+    .gd-table thead th {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        background-color: #f8fafc;
+        padding: 12px 16px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .gd-table tbody td {
+        font-size: 14px;
+        color: #334155;
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .gd-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+}
