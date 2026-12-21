@@ -56,20 +56,20 @@
 
             {{-- Clean Horizontal Impact Metrics Bar --}}
             <div class="gd-card p-0 overflow-hidden">
-                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-                    <div class="p-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-100">
+                    <div class="p-5 sm:p-6 bg-white">
                         <p class="text-xs text-slate-500">Barang Lolos Inspeksi</p>
                         <p class="text-2xl sm:text-3xl font-medium text-slate-900 mt-1.5 tracking-tight">{{ number_format($stats['verified']['items_received']) }} <span class="text-sm font-normal text-slate-500">unit</span></p>
                     </div>
-                    <div class="p-6">
+                    <div class="p-5 sm:p-6 bg-white">
                         <p class="text-xs text-slate-500">Yayasan Terverifikasi</p>
                         <p class="text-2xl sm:text-3xl font-medium text-slate-900 mt-1.5 tracking-tight">{{ number_format($stats['verified']['foundations']) }} <span class="text-sm font-normal text-slate-500">lembaga</span></p>
                     </div>
-                    <div class="p-6">
+                    <div class="p-5 sm:p-6 bg-white">
                         <p class="text-xs text-slate-500">Jam Volunteer Tervalidasi</p>
                         <p class="text-2xl sm:text-3xl font-medium text-slate-900 mt-1.5 tracking-tight">{{ number_format($stats['verified']['volunteer_hours'], 0) }} <span class="text-sm font-normal text-slate-500">jam</span></p>
                     </div>
-                    <div class="p-6">
+                    <div class="p-5 sm:p-6 bg-white">
                         <p class="text-xs text-slate-500">Penerima Manfaat</p>
                         <p class="text-2xl sm:text-3xl font-medium text-blue-600 mt-1.5 tracking-tight">{{ number_format($stats['verified']['beneficiaries']) }} <span class="text-sm font-normal text-slate-500">orang</span></p>
                     </div>
@@ -83,10 +83,9 @@
         <div class="gd-container space-y-8">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div class="space-y-1.5">
-                    <p class="text-xs font-medium text-blue-600 uppercase tracking-wider">Program Aktif</p>
                     <h2 class="text-2xl sm:text-3xl gd-section-title">Program Donasi Pilihan</h2>
                 </div>
-                <a href="{{ route('events.index') }}" class="gd-btn-outline w-fit">Lihat Semua Program →</a>
+                <a href="{{ route('events.index') }}" class="gd-btn-outline w-fit">Lihat semua program</a>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -102,13 +101,12 @@
         <div class="gd-container grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div class="lg:col-span-6 space-y-6">
                 <div class="space-y-2">
-                    <p class="text-xs font-medium text-blue-600 uppercase tracking-wider">Centralized Donation Hub</p>
                     <h2 class="text-2xl sm:text-3xl gd-section-title">Tiga langkah sederhana dari rumah Anda hingga ke pelosok negeri.</h2>
                 </div>
 
                 <div class="space-y-4">
                     <div class="gd-card p-5 flex items-start gap-4">
-                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 font-mono text-xs font-semibold inline-flex items-center justify-center shrink-0">01</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 text-sm font-semibold inline-flex items-center justify-center shrink-0">1</span>
                         <div>
                             <h3 class="text-base font-medium text-slate-900">Daftarkan Barang &amp; Unggah Foto</h3>
                             <p class="text-sm text-slate-600 mt-1 leading-relaxed">Pilih program atau Pool Umum, isi kondisi barang, dan dapatkan Reference Code pengiriman.</p>
@@ -116,7 +114,7 @@
                     </div>
 
                     <div class="gd-card p-5 flex items-start gap-4">
-                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 font-mono text-xs font-semibold inline-flex items-center justify-center shrink-0">02</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 text-sm font-semibold inline-flex items-center justify-center shrink-0">2</span>
                         <div>
                             <h3 class="text-base font-medium text-slate-900">Inspeksi Fisik di Donation Hub</h3>
                             <p class="text-sm text-slate-600 mt-1 leading-relaxed">Petugas gudang memeriksa kelayakan fisik sehingga bantuan yang dikirim ke 3T selalu aman dan layak pakai.</p>
@@ -124,7 +122,7 @@
                     </div>
 
                     <div class="gd-card p-5 flex items-start gap-4">
-                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 font-mono text-xs font-semibold inline-flex items-center justify-center shrink-0">03</span>
+                        <span class="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 text-blue-700 text-sm font-semibold inline-flex items-center justify-center shrink-0">3</span>
                         <div>
                             <h3 class="text-base font-medium text-slate-900">Alokasi &amp; Laporan Dampak Terbuka</h3>
                             <p class="text-sm text-slate-600 mt-1 leading-relaxed">Admin mengalokasikan stok ke kebutuhan yayasan dan Anda menerima kabar saat bantuan diterima.</p>
@@ -156,7 +154,7 @@
                         <h2 class="text-xl font-medium text-slate-900">Kebutuhan Barang Mendesak</h2>
                         <p class="text-sm text-slate-500 mt-0.5">Barang spesifik yang paling dibutuhkan yayasan saat ini.</p>
                     </div>
-                    <a href="{{ route('needs.index') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Semua →</a>
+                    <a href="{{ route('needs.index') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Lihat semua</a>
                 </div>
 
                 <div class="divide-y divide-slate-100">
@@ -182,7 +180,7 @@
                             <h2 class="text-xl font-medium text-slate-900">Bergabung Volunteer</h2>
                             <p class="text-sm text-slate-500 mt-0.5">Berbagi tenaga dan keahlian di lapangan.</p>
                         </div>
-                        <a href="{{ route('volunteers.index') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Semua →</a>
+                        <a href="{{ route('volunteers.index') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Lihat semua</a>
                     </div>
 
                     <div class="aspect-[16/9] rounded-xl overflow-hidden border border-slate-100 bg-slate-100">
@@ -217,10 +215,9 @@
             <div class="gd-container space-y-8">
                 <div class="flex items-end justify-between gap-4">
                     <div class="space-y-1.5">
-                        <p class="text-xs font-medium text-blue-600 uppercase tracking-wider">Cerita Lapangan</p>
                         <h2 class="text-2xl sm:text-3xl gd-section-title">Jejak Kebaikan Bersama</h2>
                     </div>
-                    <a href="{{ route('stories.index') }}" class="gd-btn-outline">Semua Cerita →</a>
+                    <a href="{{ route('stories.index') }}" class="gd-btn-outline">Semua cerita</a>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

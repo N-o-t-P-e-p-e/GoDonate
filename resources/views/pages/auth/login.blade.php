@@ -3,59 +3,87 @@
 @section('title', 'Masuk — GoDonate')
 
 @section('content')
-    <section class="py-10 sm:py-14 px-4 sm:px-6 lg:px-8" x-data="{ email: '{{ old('email') }}', password: '' }">
+    @php
+        $intended = (string) session('url.intended', '');
+        $cameToDonate = str_contains($intended, '/donor/donations/create');
+    @endphp
+    <section
+        class="py-10 sm:py-14 px-4 sm:px-6 lg:px-8"
+        x-data="{
+            email: @js(old('email', '')),
+            password: '',
+            showPassword: false,
+            submitting: false,
+            loginAs(address) {
+                this.email = address;
+                this.password = 'password';
+                this.$nextTick(() => this.$refs.loginForm.requestSubmit());
+            },
+        }"
+    >
         <div class="max-w-[1060px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {{-- Left: Clean Form Card --}}
+            {{-- Left: Form --}}
             <div class="lg:col-span-6 flex flex-col justify-center space-y-6">
                 <div class="gd-card p-6 sm:p-9 space-y-6">
                     <div class="space-y-1.5">
-                        <span class="gd-pill bg-blue-50 text-blue-700 border-blue-200">Masuk ke Ekosistem</span>
-                        <h1 class="text-2xl sm:text-3xl font-medium text-slate-900 tracking-tight pt-1">Selamat datang kembali</h1>
-                        <p class="text-sm text-slate-500">Pantau perjalanan donasi barang, aktivitas volunteer, atau kelola program yayasan Anda.</p>
+                        <h1 class="text-2xl sm:text-3xl font-medium text-slate-900 tracking-tight">{{ $cameToDonate ? 'Masuk untuk mulai berdonasi' : 'Selamat datang kembali' }}</h1>
+                        <p class="text-sm text-slate-500">
+                            @if($cameToDonate)
+                                Setelah masuk, Anda langsung diarahkan ke formulir donasi. Akun dibutuhkan agar Anda bisa melacak barang sampai diterima.
+                            @else
+                                Pantau donasi barang, kegiatan volunteer, atau kelola program yayasan Anda.
+                            @endif
+                        </p>
                     </div>
 
-                    @if($errors->any())
-                        <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
-                            {{ $errors->first() }}
-                        </div>
-                    @endif
-
-                    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                    <form x-ref="loginForm" method="POST" action="{{ route('login') }}" class="space-y-4" @submit="submitting = true">
                         @csrf
                         <div>
-                            <label for="email" class="gd-label">Alamat Email</label>
-                            <input id="email" name="email" type="email" x-model="email" required autofocus class="gd-input" placeholder="nama@email.com">
+                            <label for="email" class="gd-label">Email</label>
+                            <input id="email" name="email" type="email" x-model="email" required autofocus autocomplete="email" class="gd-input" placeholder="nama@email.com" @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                            @error('email') <p id="email-error" class="gd-field-error">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <div class="flex justify-between items-center mb-1.5">
-                                <label for="password" class="gd-label mb-0">Kata Sandi</label>
+                                <label for="password" class="gd-label mb-0">Kata sandi</label>
                                 <a href="{{ route('password.request') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Lupa kata sandi?</a>
                             </div>
-                            <input id="password" name="password" type="password" x-model="password" required class="gd-input" placeholder="••••••••">
+                            <div class="relative">
+                                <input id="password" name="password" :type="showPassword ? 'text' : 'password'" type="password" x-model="password" required autocomplete="current-password" class="gd-input pr-20" @error('password') aria-invalid="true" @enderror>
+                                <button type="button" @click="showPassword = !showPassword" class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-500 hover:text-slate-900 cursor-pointer" :aria-pressed="showPassword.toString()">
+                                    <span x-text="showPassword ? 'Sembunyikan' : 'Lihat'">Lihat</span>
+                                </button>
+                            </div>
+                            @error('password') <p class="gd-field-error">{{ $message }}</p> @enderror
                         </div>
 
-                        <label class="flex items-center gap-2 text-xs text-slate-600">
+                        <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
                             <input type="checkbox" name="remember" class="rounded border-slate-300 text-blue-600">
-                            <span>Ingat sesi saya di perangkat ini</span>
+                            <span>Ingat saya di perangkat ini</span>
                         </label>
 
-                        <button type="submit" class="gd-btn-primary w-full py-2.5">Masuk</button>
+                        <button type="submit" class="gd-btn-primary w-full py-2.5" :disabled="submitting">
+                            <span x-text="submitting ? 'Memproses...' : 'Masuk'">Masuk</span>
+                        </button>
                     </form>
 
-                    <div class="pt-4 border-t border-slate-100 text-center text-xs text-slate-500">
-                        Belum memiliki akun? <a href="{{ route('register') }}" class="font-medium text-blue-600 hover:text-blue-700">Daftar Sekarang</a>
+                    <div class="pt-4 border-t border-slate-100 text-center text-sm text-slate-500">
+                        Belum punya akun? <a href="{{ route('register') }}" class="font-medium text-blue-600 hover:text-blue-700">Daftar gratis</a>
                     </div>
                 </div>
 
-                {{-- Quick Demo Switcher --}}
+                {{-- Demo accounts (seeded data, password: password) --}}
                 <div class="gd-card p-5 space-y-3">
-                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Akun Demo Cepat (Password: password)</p>
+                    <div>
+                        <p class="text-sm font-medium text-slate-900">Coba dengan akun demo</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Klik salah satu untuk langsung masuk.</p>
+                    </div>
                     <div class="grid grid-cols-2 gap-2 text-xs">
-                        <button type="button" @click="email='budi@godonate.id'; password='password'" class="gd-btn-outline justify-start py-2 px-3">Donatur &amp; Volunteer</button>
-                        <button type="button" @click="email='yayasan@pelitatimur.org'; password='password'" class="gd-btn-outline justify-start py-2 px-3">Admin Yayasan</button>
-                        <button type="button" @click="email='warehouse@godonate.id'; password='password'" class="gd-btn-outline justify-start py-2 px-3">Petugas Hub</button>
-                        <button type="button" @click="email='admin@godonate.id'; password='password'" class="gd-btn-outline justify-start py-2 px-3">Platform Admin</button>
+                        <button type="button" @click="loginAs('budi@godonate.id')" class="gd-btn-outline justify-start py-2 px-3" :disabled="submitting">Donatur &amp; volunteer</button>
+                        <button type="button" @click="loginAs('yayasan@pelitatimur.org')" class="gd-btn-outline justify-start py-2 px-3" :disabled="submitting">Admin yayasan</button>
+                        <button type="button" @click="loginAs('warehouse@godonate.id')" class="gd-btn-outline justify-start py-2 px-3" :disabled="submitting">Petugas hub</button>
+                        <button type="button" @click="loginAs('admin@godonate.id')" class="gd-btn-outline justify-start py-2 px-3" :disabled="submitting">Admin platform</button>
                     </div>
                 </div>
             </div>

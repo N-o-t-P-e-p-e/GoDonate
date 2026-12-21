@@ -57,15 +57,18 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
         Auth::login($user);
+        $request->session()->regenerate();
 
+        // Send people back to the page they were trying to reach (e.g. the donation form)
+        // before the intent-based default.
         if (($validated['primary_intent'] ?? 'donor') === 'foundation') {
-            return redirect()->route('foundation.register');
+            return redirect()->intended(route('foundation.register'));
         }
         if (($validated['primary_intent'] ?? 'donor') === 'volunteer') {
-            return redirect()->route('volunteer.dashboard');
+            return redirect()->intended(route('volunteer.dashboard'));
         }
 
-        return redirect()->route('donor.dashboard');
+        return redirect()->intended(route('donor.dashboard'));
     }
 }
 
