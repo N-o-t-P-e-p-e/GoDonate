@@ -50,7 +50,7 @@ return new class extends Migration
             if ($isPgsql) {
                 $id->default(DB::raw('gen_random_uuid()'));
             }
-            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete()->index();
+            $table->foreignUuid('user_id')->index()->constrained('users')->cascadeOnDelete();
             $table->string('type', 60);
             $table->string('title');
             $table->text('message');

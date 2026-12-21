@@ -47,7 +47,7 @@ return new class extends Migration
                 $id->default(DB::raw('gen_random_uuid()'));
             }
             $table->string('reference_code', 50)->unique();
-            $table->foreignUuid('donor_id')->constrained('users')->index();
+            $table->foreignUuid('donor_id')->index()->constrained('users');
             $table->foreignUuid('event_id')->nullable()->constrained('events')->nullOnDelete();
             $table->string('shipping_method', 30)->default('ship_to_hub');
             $table->string('shipping_status', 30)->default('not_shipped')->index();
@@ -108,8 +108,8 @@ return new class extends Migration
             }
             $table->string('inventory_code', 50)->unique();
             $table->foreignUuid('donation_item_id')->constrained('donation_items');
-            $table->foreignUuid('category_id')->constrained('item_categories')->index();
-            $table->foreignUuid('warehouse_id')->constrained('warehouses')->index();
+            $table->foreignUuid('category_id')->index()->constrained('item_categories');
+            $table->foreignUuid('warehouse_id')->index()->constrained('warehouses');
             $table->foreignUuid('warehouse_location_id')->nullable()->constrained('warehouse_locations')->nullOnDelete();
             $table->string('item_name');
             $table->string('condition', 20);

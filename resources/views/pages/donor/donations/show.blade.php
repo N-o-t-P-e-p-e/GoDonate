@@ -119,7 +119,7 @@
                 </div>
             @endif
 
-            @if($submission === 'approved')
+            @can('submitTracking', $donation)
                 <div class="gd-card space-y-4" id="pengiriman">
                     <h2 class="text-base font-medium text-slate-900">{{ $isDropOff ? 'Antar ke titik drop-off' : 'Kirim ke Donation Hub' }}</h2>
                     @if($donation->warehouse)
@@ -155,7 +155,7 @@
                         </button>
                     </form>
                 </div>
-            @endif
+            @endcan
 
             <div class="gd-card space-y-3">
                 <h2 class="text-base font-medium text-slate-900">Barang yang didaftarkan</h2>
