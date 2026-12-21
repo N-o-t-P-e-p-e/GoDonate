@@ -73,7 +73,7 @@
                     <div class="flex items-center gap-2">
                         <x-status-badge :status="$alloc->status" />
                         @if($alloc->shipments->isEmpty())
-                            <a href="{{ route('admin.shipments.index') }}" class="font-medium text-blue-600 hover:underline">Buat Pengiriman →</a>
+                            <a href="{{ route('admin.shipments.index') }}" class="font-medium text-blue-600 hover:underline">Buat Pengiriman</a>
                         @endif
                     </div>
                 </div>

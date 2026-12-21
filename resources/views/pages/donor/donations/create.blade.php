@@ -145,6 +145,12 @@
                 },
                 removePhoto(index) {
                     const input = this.$refs.photoInput;
+                    if (typeof DataTransfer === 'undefined') {
+                        // Very old browsers cannot edit a FileList: clear and let the user pick again.
+                        input.value = '';
+                        this.renderPreviews();
+                        return;
+                    }
                     const transfer = new DataTransfer();
                     Array.from(input.files).forEach((file, i) => {
                         if (i !== index) transfer.items.add(file);
@@ -364,16 +370,16 @@
 
                 <div>
                     <span class="gd-label">Foto barang <span class="gd-optional">(opsional, maks. 5 foto, 5 MB per foto)</span></span>
+                    <input id="photos" x-ref="photoInput" type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="peer sr-only" @change="handlePhotos($event)">
                     <label
                         for="photos"
-                        class="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-6 text-center cursor-pointer transition-colors"
+                        class="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-6 text-center cursor-pointer transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-500"
                         :class="photoError ? 'border-rose-300 bg-rose-50/60' : 'border-slate-300 hover:border-blue-400 hover:bg-blue-50/40'"
                     >
                         <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16m-2-2l1.6-1.6a2 2 0 012.8 0L20 14M14 8h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <span class="text-sm font-medium text-slate-700" x-text="photos.length ? 'Ganti foto' : 'Pilih foto dari perangkat'"></span>
                         <span class="text-xs text-slate-500">JPG, PNG, atau WEBP</span>
                     </label>
-                    <input id="photos" x-ref="photoInput" type="file" name="photos[]" multiple accept="image/jpeg,image/png,image/webp" class="sr-only" @change="handlePhotos($event)">
 
                     <p x-cloak x-show="photoError" x-text="photoError" class="gd-field-error" role="alert"></p>
                     @error('photos') <p class="gd-field-error">{{ $message }}</p> @enderror

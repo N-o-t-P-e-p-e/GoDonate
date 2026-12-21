@@ -54,7 +54,7 @@
             <div class="hidden md:flex items-center gap-2 shrink-0">
                 @auth
                     <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
-                        <button type="button" @click="open = !open" class="gd-btn-text gap-2 pl-1.5" :aria-expanded="open.toString()" aria-haspopup="menu">
+                        <button type="button" @click="open = !open" class="gd-btn-text gap-2 pl-1.5" :aria-expanded="open.toString()">
                             <span class="relative w-7 h-7 rounded-full bg-blue-100 text-blue-700 inline-flex items-center justify-center text-xs font-semibold">
                                 {{ strtoupper(mb_substr($authUser->name, 0, 1)) }}
                                 @if($unreadCount > 0)
@@ -70,24 +70,23 @@
                             x-show="open"
                             x-transition.origin.top.right
                             class="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white shadow-lg shadow-slate-900/5 p-1.5 text-sm"
-                            role="menu"
                         >
                             <div class="px-3 py-2 border-b border-slate-100 mb-1">
                                 <p class="font-medium text-slate-900 truncate">{{ $authUser->name }}</p>
                                 <p class="text-xs text-slate-500 truncate">{{ $authUser->email }}</p>
                             </div>
-                            <a href="{{ $dashRoute }}" class="gd-side-link" role="menuitem">Dashboard</a>
-                            <a href="{{ route('donor.donations.index') }}" class="gd-side-link" role="menuitem">Lacak donasi saya</a>
-                            <a href="{{ route('notifications.index') }}" class="gd-side-link" role="menuitem">
+                            <a href="{{ $dashRoute }}" class="gd-side-link">Dashboard</a>
+                            <a href="{{ route('donor.donations.index') }}" class="gd-side-link">Lacak donasi saya</a>
+                            <a href="{{ route('notifications.index') }}" class="gd-side-link">
                                 <span>Notifikasi</span>
                                 @if($unreadCount > 0)
                                     <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium">{{ $unreadCount }}</span>
                                 @endif
                             </a>
-                            <a href="{{ route('profile.edit') }}" class="gd-side-link" role="menuitem">Profil saya</a>
+                            <a href="{{ route('profile.edit') }}" class="gd-side-link">Profil saya</a>
                             <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100 mt-1 pt-1">
                                 @csrf
-                                <button type="submit" class="gd-side-link w-full text-left cursor-pointer" role="menuitem">Keluar</button>
+                                <button type="submit" class="gd-side-link w-full text-left cursor-pointer">Keluar</button>
                             </form>
                         </div>
                     </div>

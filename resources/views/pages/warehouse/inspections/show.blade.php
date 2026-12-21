@@ -13,7 +13,7 @@
                     <x-status-badge :status="$donation->shipping_status" />
                 </div>
             </div>
-            <a href="{{ route('warehouse.incoming.index') }}" class="gd-btn-outline text-xs">← Kembali</a>
+            <a href="{{ route('warehouse.incoming.index') }}" class="gd-btn-outline text-xs">Kembali</a>
         </div>
 
         @foreach($donation->items as $item)

@@ -11,7 +11,7 @@
 
     <section class="py-12 px-4 sm:px-6 lg:px-8">
         <div class="gd-container max-w-3xl space-y-6">
-            <a href="{{ route('stories.index') }}" class="text-xs text-slate-500 hover:text-slate-900">← Kembali ke Dampak &amp; Cerita</a>
+            <a href="{{ route('stories.index') }}" class="text-xs text-slate-500 hover:text-slate-900">Kembali ke Dampak &amp; Cerita</a>
 
             <article class="gd-card p-0 overflow-hidden">
                 <div class="aspect-[16/9] bg-slate-100 border-b border-slate-100">

@@ -6,7 +6,7 @@
 @section('content')
     <div class="max-w-2xl mx-auto space-y-5">
         <div class="flex justify-between items-center print:hidden">
-            <a href="{{ route('volunteer.applications.index') }}" class="gd-btn-outline text-xs">← Kembali</a>
+            <a href="{{ route('volunteer.applications.index') }}" class="gd-btn-outline text-xs">Kembali</a>
             <button type="button" onclick="window.print()" class="gd-btn-primary text-xs">Cetak / Simpan PDF</button>
         </div>
 

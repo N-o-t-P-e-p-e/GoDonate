@@ -97,7 +97,7 @@
                                 </div>
                             </div>
                             <div class="px-5 pb-5">
-                                <a href="{{ route('stories.show', $story) }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Baca cerita →</a>
+                                <a href="{{ route('stories.show', $story) }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Baca cerita</a>
                             </div>
                         </article>
                     @endforeach

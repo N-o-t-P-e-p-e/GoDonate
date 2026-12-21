@@ -48,6 +48,53 @@ class AuthenticationAndRbacTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_guest_who_starts_a_donation_returns_to_the_form_after_registering(): void
+    {
+        $this->get(route('donor.donations.create'))->assertRedirect(route('login'));
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Masuk untuk mulai berdonasi');
+
+        $this->post('/register', [
+            'name' => 'Calon Donatur',
+            'email' => 'calon@godonate.id',
+            'primary_intent' => 'donor',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('donor.donations.create'));
+
+        $this->assertAuthenticated();
+    }
+
+    public function test_authenticated_donor_sees_the_donation_form(): void
+    {
+        $donor = User::create([
+            'name' => "Dewi O'Hara",
+            'email' => 'dewi@test.id',
+            'password' => bcrypt('password'),
+            'status' => 'active',
+        ]);
+        $donor->assignRole(RoleName::DONOR);
+
+        $this->actingAs($donor)
+            ->get(route('donor.donations.create'))
+            ->assertOk()
+            ->assertSee('Barang apa yang ingin Anda donasikan?')
+            ->assertSee('Tinjau &amp; kirim', false);
+    }
+
+    public function test_registration_without_pending_destination_uses_intent_default(): void
+    {
+        $this->post('/register', [
+            'name' => 'Calon Volunteer',
+            'email' => 'volunteer-baru@godonate.id',
+            'primary_intent' => 'volunteer',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertRedirect(route('volunteer.dashboard'));
+    }
+
     public function test_donor_cannot_access_admin_or_warehouse_routes(): void
     {
         $donor = User::create([

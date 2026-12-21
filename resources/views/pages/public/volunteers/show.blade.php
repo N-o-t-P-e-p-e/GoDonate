@@ -5,7 +5,7 @@
 @section('content')
     <section class="py-10 px-4 sm:px-6 lg:px-8">
         <div class="gd-container space-y-6">
-            <a href="{{ route('volunteers.index') }}" class="text-xs text-slate-500 hover:text-slate-900">← Kembali ke Daftar Volunteer</a>
+            <a href="{{ route('volunteers.index') }}" class="text-xs text-slate-500 hover:text-slate-900">Kembali ke Daftar Volunteer</a>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
                 <div class="lg:col-span-7 gd-card space-y-5">
@@ -86,7 +86,7 @@
                                         <span>Status:</span>
                                         <x-status-badge :status="$existingApplication->status" />
                                     </div>
-                                    <a href="{{ route('volunteer.applications.index') }}" class="gd-btn-outline text-xs">Lihat Lamaran Saya →</a>
+                                    <a href="{{ route('volunteer.applications.index') }}" class="gd-btn-outline text-xs">Lihat Lamaran Saya</a>
                                 </div>
                             @elseif(! $opportunity->isRegistrationOpen())
                                 <div class="gd-panel text-sm text-slate-600">

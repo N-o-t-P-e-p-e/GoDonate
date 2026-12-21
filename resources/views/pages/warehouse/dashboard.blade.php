@@ -17,7 +17,7 @@
         <div class="gd-card space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-medium text-slate-900">Paket Masuk Terbaru</h2>
-                <a href="{{ route('warehouse.incoming.index') }}" class="text-xs font-medium text-blue-600">Kelola →</a>
+                <a href="{{ route('warehouse.incoming.index') }}" class="text-xs font-medium text-blue-600">Kelola</a>
             </div>
             @foreach($recentIncoming as $don)
                 <div class="gd-panel flex items-center justify-between gap-3">
@@ -26,7 +26,7 @@
                         <p class="text-sm text-slate-700">{{ $don->items->pluck('name')->implode(', ') }}</p>
                         <x-status-badge :status="$don->shipping_status" />
                     </div>
-                    <a href="{{ route('warehouse.inspections.show', $don) }}" class="gd-btn-ghost text-xs shrink-0">Inspeksi →</a>
+                    <a href="{{ route('warehouse.inspections.show', $don) }}" class="gd-btn-ghost text-xs shrink-0">Inspeksi</a>
                 </div>
             @endforeach
         </div>
@@ -34,7 +34,7 @@
         <div class="gd-card space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-medium text-slate-900">Siap Diberangkatkan</h2>
-                <a href="{{ route('warehouse.shipments.index') }}" class="text-xs font-medium text-blue-600">Semua →</a>
+                <a href="{{ route('warehouse.shipments.index') }}" class="text-xs font-medium text-blue-600">Semua</a>
             </div>
             @forelse($pendingShipments as $ship)
                 <div class="gd-panel flex items-center justify-between gap-3">
