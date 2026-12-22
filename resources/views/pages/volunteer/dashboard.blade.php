@@ -27,7 +27,7 @@
         <div class="lg:col-span-7 gd-card space-y-5">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-medium text-slate-900">Lamaran Terbaru</h2>
-                <a href="{{ route('volunteer.applications.index') }}" class="text-xs font-medium text-blue-600">Semua →</a>
+                <a href="{{ route('volunteer.applications.index') }}" class="text-xs font-medium text-blue-600">Semua</a>
             </div>
             @forelse($applications->take(5) as $app)
                 <div class="gd-panel space-y-2">
@@ -36,7 +36,7 @@
                     <div class="flex flex-wrap items-center gap-2 pt-1">
                         <x-status-badge :status="$app->status" />
                         @if($app->certificate)
-                            <a href="{{ route('volunteer.certificates.show', $app->certificate) }}" class="text-xs font-medium text-emerald-700 hover:underline">Lihat Sertifikat →</a>
+                            <a href="{{ route('volunteer.certificates.show', $app->certificate) }}" class="text-xs font-medium text-emerald-700 hover:underline">Lihat Sertifikat</a>
                         @endif
                     </div>
                 </div>

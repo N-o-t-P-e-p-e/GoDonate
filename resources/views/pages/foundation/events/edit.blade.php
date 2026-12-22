@@ -7,7 +7,7 @@
     <div class="max-w-3xl mx-auto gd-card p-6 sm:p-8 space-y-5">
         <div class="flex items-center justify-between gap-2">
             <x-status-badge :status="$event->status" />
-            <a href="{{ route('events.show', $event) }}" class="gd-btn-outline text-xs">Lihat Halaman Publik →</a>
+            <a href="{{ route('events.show', $event) }}" class="gd-btn-outline text-xs">Lihat Halaman Publik</a>
         </div>
 
         @if($event->review_notes)

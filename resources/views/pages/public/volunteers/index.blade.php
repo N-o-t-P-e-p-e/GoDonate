@@ -54,7 +54,7 @@
 
                             <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                                 <span class="text-slate-500 truncate">{{ $opp->location }}</span>
-                                <a href="{{ route('volunteers.show', $opp) }}" class="gd-btn-ghost text-xs py-1.5 px-3 shrink-0">Daftar →</a>
+                                <a href="{{ route('volunteers.show', $opp) }}" class="gd-btn-ghost text-xs py-1.5 px-3 shrink-0">Daftar</a>
                             </div>
                         </article>
                     @endforeach

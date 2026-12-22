@@ -13,7 +13,7 @@
     <section class="py-10 px-4 sm:px-6 lg:px-8">
         <div class="gd-container space-y-6">
             <div class="flex items-center justify-between gap-4 text-xs text-slate-500">
-                <a href="{{ route('events.index') }}" class="hover:text-slate-900 transition-colors">← Kembali ke Daftar Program</a>
+                <a href="{{ route('events.index') }}" class="hover:text-slate-900 transition-colors">Kembali ke Daftar Program</a>
                 @auth
                     <form method="POST" action="{{ route('saved.toggle') }}">
                         @csrf
@@ -171,7 +171,7 @@
                                     <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{{ $opp->remainingSlots() }} slot</span>
                                 </div>
                                 <p class="text-xs text-slate-600">{{ $opp->description }}</p>
-                                <a href="{{ route('volunteers.show', $opp) }}" class="inline-block text-xs font-medium text-blue-600 hover:text-blue-700 pt-1">Lihat Syarat &amp; Daftar →</a>
+                                <a href="{{ route('volunteers.show', $opp) }}" class="inline-block text-xs font-medium text-blue-600 hover:text-blue-700 pt-1">Lihat Syarat &amp; Daftar</a>
                             </div>
                         @empty
                             <p class="text-sm text-slate-500">Belum ada posisi volunteer terbuka pada program ini.</p>

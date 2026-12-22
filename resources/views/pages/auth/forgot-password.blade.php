@@ -19,7 +19,7 @@
                     <button type="submit" class="gd-btn-primary w-full">Kirim Tautan Pemulihan</button>
                 </form>
                 <div class="pt-3 border-t border-slate-100 text-center text-xs">
-                    <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-700">← Kembali ke halaman masuk</a>
+                    <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-700">Kembali ke halaman masuk</a>
                 </div>
             </div>
         </div>

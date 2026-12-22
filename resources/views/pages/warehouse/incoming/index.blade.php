@@ -31,7 +31,7 @@
                                 <button type="submit" class="gd-btn-primary text-xs py-2 px-3 shrink-0">Terima di Hub</button>
                             </form>
                         @endif
-                        <a href="{{ route('warehouse.inspections.show', $donation) }}" class="gd-btn-outline text-xs">Inspeksi →</a>
+                        <a href="{{ route('warehouse.inspections.show', $donation) }}" class="gd-btn-outline text-xs">Inspeksi</a>
                     </div>
                 </div>
             @endforeach

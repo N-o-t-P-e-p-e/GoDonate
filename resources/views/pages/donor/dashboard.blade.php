@@ -50,7 +50,7 @@
                                 <p class="text-sm font-medium text-slate-800">{{ $donation->items->pluck('name')->implode(', ') }}</p>
                                 <p class="text-xs text-slate-500">{{ $donation->event ? $donation->event->title : 'Pool Umum Donation Hub' }}</p>
                             </div>
-                            <a href="{{ route('donor.donations.show', $donation) }}" class="gd-btn-outline text-xs shrink-0">Lacak →</a>
+                            <a href="{{ route('donor.donations.show', $donation) }}" class="gd-btn-outline text-xs shrink-0">Lacak</a>
                         </div>
                     @endforeach
                 </div>
@@ -61,7 +61,7 @@
             <div class="gd-card space-y-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-medium text-slate-900">Notifikasi</h3>
-                    <a href="{{ route('notifications.index') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Semua →</a>
+                    <a href="{{ route('notifications.index') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Semua</a>
                 </div>
                 @forelse($recentNotifications as $notif)
                     <div class="text-xs pb-3 border-b border-slate-100 last:border-0 last:pb-0">

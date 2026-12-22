@@ -53,7 +53,7 @@
                                 <td><x-status-badge :status="$donation->submission_status" /></td>
                                 <td><x-status-badge :status="$donation->shipping_status" /></td>
                                 <td class="text-right">
-                                    <a href="{{ route('donor.donations.show', $donation) }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Lacak →</a>
+                                    <a href="{{ route('donor.donations.show', $donation) }}" class="text-xs font-medium text-blue-600 hover:text-blue-700">Lacak</a>
                                 </td>
                             </tr>
                         @endforeach

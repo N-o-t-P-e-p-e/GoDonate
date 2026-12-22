@@ -36,7 +36,7 @@
                             </div>
                             <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                                 <span class="text-slate-500">{{ $foundation->events_count }} program</span>
-                                <a href="{{ route('foundations.show', $foundation) }}" class="font-medium text-blue-600 hover:text-blue-700">Profil Yayasan →</a>
+                                <a href="{{ route('foundations.show', $foundation) }}" class="font-medium text-blue-600 hover:text-blue-700">Profil Yayasan</a>
                             </div>
                         </article>
                     @endforeach

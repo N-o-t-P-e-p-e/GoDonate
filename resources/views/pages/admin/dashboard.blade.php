@@ -22,7 +22,7 @@
         <div class="gd-card space-y-4">
             <div class="flex justify-between items-center">
                 <h2 class="text-lg font-medium text-slate-900">Yayasan Menunggu Verifikasi</h2>
-                <a href="{{ route('admin.verifications.index') }}" class="text-xs font-medium text-blue-600">Pusat Verifikasi →</a>
+                <a href="{{ route('admin.verifications.index') }}" class="text-xs font-medium text-blue-600">Pusat Verifikasi</a>
             </div>
             @forelse($pendingFoundations as $f)
                 <div class="gd-panel flex justify-between items-center text-sm">
@@ -40,7 +40,7 @@
         <div class="gd-card space-y-4">
             <div class="flex justify-between items-center">
                 <h2 class="text-lg font-medium text-slate-900">Program Menunggu Persetujuan</h2>
-                <a href="{{ route('admin.verifications.index') }}" class="text-xs font-medium text-blue-600">Tinjau →</a>
+                <a href="{{ route('admin.verifications.index') }}" class="text-xs font-medium text-blue-600">Tinjau</a>
             </div>
             @forelse($pendingEvents as $e)
                 <div class="gd-panel flex justify-between items-center text-sm">

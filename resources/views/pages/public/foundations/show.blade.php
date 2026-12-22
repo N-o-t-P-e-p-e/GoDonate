@@ -5,7 +5,7 @@
 @section('content')
     <section class="py-10 px-4 sm:px-6 lg:px-8">
         <div class="gd-container space-y-8">
-            <a href="{{ route('foundations.index') }}" class="text-xs text-slate-500 hover:text-slate-900">← Kembali ke Daftar Yayasan</a>
+            <a href="{{ route('foundations.index') }}" class="text-xs text-slate-500 hover:text-slate-900">Kembali ke Daftar Yayasan</a>
 
             <div class="gd-card grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-8 space-y-4">

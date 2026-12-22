@@ -47,7 +47,7 @@
         <div class="lg:col-span-7 gd-card space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-medium text-slate-900">Program Yayasan</h2>
-                <a href="{{ route('foundation.events.index') }}" class="text-xs font-medium text-blue-600">Kelola Semua →</a>
+                <a href="{{ route('foundation.events.index') }}" class="text-xs font-medium text-blue-600">Kelola Semua</a>
             </div>
             @forelse($events->take(5) as $ev)
                 <div class="gd-panel flex items-center justify-between gap-3">
@@ -66,7 +66,7 @@
         <div class="lg:col-span-5 gd-card space-y-4">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-medium text-slate-900">Barang Masuk</h2>
-                <a href="{{ route('foundation.shipments.index') }}" class="text-xs font-medium text-blue-600">Kelola →</a>
+                <a href="{{ route('foundation.shipments.index') }}" class="text-xs font-medium text-blue-600">Kelola</a>
             </div>
             @forelse($shipments->take(5) as $ship)
                 <div class="gd-panel space-y-1.5">

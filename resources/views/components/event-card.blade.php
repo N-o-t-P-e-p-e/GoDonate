@@ -28,7 +28,11 @@
 
         <div class="p-5 pb-4 space-y-2.5">
             <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="font-medium text-blue-600 truncate">✓ {{ $event->foundation?->name }}</span>
+                <span class="inline-flex items-center gap-1 font-medium text-slate-700 min-w-0" title="Yayasan terverifikasi">
+                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.7-9.3a1 1 0 00-1.4-1.4L9 10.6 7.7 9.3a1 1 0 00-1.4 1.4l2 2a1 1 0 001.4 0l4-4z" clip-rule="evenodd"/></svg>
+                    <span class="truncate">{{ $event->foundation?->name }}</span>
+                    <span class="sr-only">(terverifikasi)</span>
+                </span>
                 @if($event->location)
                     <span class="text-slate-400 shrink-0">{{ $event->location->province }}</span>
                 @endif
@@ -60,7 +64,7 @@
         <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
             <span class="text-xs text-slate-500">{{ number_format($event->beneficiary_count) }} penerima</span>
             <a href="{{ route('events.show', $event) }}" class="text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors">
-                Lihat Detail →
+                Lihat program
             </a>
         </div>
     </div>

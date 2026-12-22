@@ -49,7 +49,7 @@
                         @if($app->certificate)
                             <div class="text-xs space-y-1">
                                 <p class="font-mono font-medium text-emerald-700">{{ $app->certificate->certificate_number }}</p>
-                                <a href="{{ route('certificates.verify', $app->certificate->certificate_number) }}" target="_blank" class="text-blue-600 hover:underline">Verifikasi Publik →</a>
+                                <a href="{{ route('certificates.verify', $app->certificate->certificate_number) }}" target="_blank" class="text-blue-600 hover:underline">Verifikasi Publik</a>
                             </div>
                         @else
                             <form method="POST" action="{{ route('foundation.volunteers.certificate', $app) }}">

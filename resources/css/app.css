@@ -64,6 +64,24 @@
         outline: 2px solid rgba(37, 99, 235, 0.45);
         outline-offset: 2px;
     }
+
+    /* Hide Alpine-controlled elements until Alpine has initialised */
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
 
 @layer components {
@@ -140,6 +158,21 @@
 
     .gd-btn-primary:hover {
         background-color: #1f2937;
+    }
+
+    .gd-btn-primary:active,
+    .gd-btn-ghost:active,
+    .gd-btn-outline:active {
+        transform: translateY(1px);
+    }
+
+    .gd-btn-primary:disabled,
+    .gd-btn-primary[aria-disabled="true"],
+    .gd-btn-outline:disabled,
+    .gd-btn-ghost:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
     }
 
     /* Secondary Soft Blue Pill Button */
@@ -278,12 +311,101 @@
         outline: none;
     }
 
+    .gd-input[aria-invalid="true"],
+    .gd-input.is-invalid {
+        border-color: #f43f5e;
+        background-color: #fff7f8;
+    }
+
+    .gd-input[aria-invalid="true"]:focus,
+    .gd-input.is-invalid:focus {
+        box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.14);
+    }
+
     .gd-label {
         display: block;
         font-size: 13px;
         font-weight: 500;
         color: #334155;
         margin-bottom: 6px;
+    }
+
+    .gd-label .gd-optional {
+        font-weight: 400;
+        color: #94a3b8;
+    }
+
+    .gd-hint {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #64748b;
+    }
+
+    .gd-field-error {
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #be123c;
+    }
+
+    /* Selectable option tile (radio / checkbox cards) */
+    .gd-choice {
+        display: block;
+        position: relative;
+        background-color: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.12);
+        border-radius: 12px;
+        padding: 14px 16px;
+        cursor: pointer;
+        transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .gd-choice:hover {
+        border-color: rgba(15, 23, 42, 0.24);
+    }
+
+    .gd-choice:has(input:checked) {
+        border-color: #2563eb;
+        background-color: #f5f9ff;
+        box-shadow: 0 0 0 1px #2563eb;
+    }
+
+    .gd-choice:has(input:focus-visible) {
+        outline: 2px solid rgba(37, 99, 235, 0.45);
+        outline-offset: 2px;
+    }
+
+    /* Dashboard sidebar links */
+    .gd-side-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        color: #475569;
+        transition: color 150ms ease, background-color 150ms ease;
+        text-decoration: none;
+    }
+
+    .gd-side-link:hover {
+        color: #0f172a;
+        background-color: #f8fafc;
+    }
+
+    .gd-side-link.is-active {
+        color: #1d4ed8;
+        background-color: #eff6ff;
+        font-weight: 500;
+    }
+
+    .gd-side-heading {
+        padding: 0 12px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #94a3b8;
     }
 
     /* Display Typography */
