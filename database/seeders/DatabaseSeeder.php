@@ -675,7 +675,7 @@ class DatabaseSeeder extends Seeder
             'execution_date' => now()->subDays(12)->toDateString(),
             'beneficiaries_reached' => 140,
             'items_distributed' => 30,
-            'report_summary' => 'Sebanyak 30 meja belajar lipat dari Donation Hub Jakarta berhasil dirakit bersama relawan dan warga Desa Bodae untuk digunakan di 3 ruang kelas SD. Proses penataan juga dilengkapi pemasangan rak buku bacaan agar siswa dapat belajar dengan lebih nyaman dan teratur. Seluruh bantuan telah diserahterimakan secara resmi kepada pihak sekolah dan langsung dimanfaatkan dalam kegiatan belajar mengajar harian.',
+            'report_summary' => 'Sebanyak 30 meja belajar lipat dari Donation Hub Jakarta berhasil dirakit bersama relawan dan warga Desa Bodae untuk digunakan di 3 ruang kelas SD. Proses penataan juga dilengkapi pemasangan rak buku bacaan agar siswa dapat belajar dengan lebih nyaman dan teratur.',
             'challenges' => 'Gelombang laut sempat menunda kapal penyeberangan 1 hari.',
             'outcome' => 'Seluruh 140 siswa kini belajar menggunakan meja layak pakai dengan pojok baca aktif.',
             'testimonial' => 'Anak-anak jauh lebih bersemangat membaca setelah meja baru datang. — Kepala Sekolah SD Sabu Timur',

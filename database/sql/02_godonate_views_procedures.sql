@@ -1,3 +1,8 @@
+-- ============================================================================
+-- GoDonate - 4 Views, 3 Stored Procedures, dan Query Analitik (PostgreSQL)
+-- Jalankan SETELAH 01_godonate_schema.sql dan 03_godonate_seeder.sql
+-- ============================================================================
+
 -- 1.1 Active & Published Events Summary with Requirements Fulfillment Progress
 CREATE OR REPLACE VIEW v_active_events_summary AS
 WITH req_stats AS (
@@ -143,6 +148,287 @@ FROM foundations f
 LEFT JOIN event_counts ec ON ec.foundation_id = f.id
 LEFT JOIN impact_agg ia ON ia.foundation_id = f.id
 WHERE f.deleted_at IS NULL;
+
+-- ============================================================================
+-- STORED PROCEDURES (PL/pgSQL)
+-- ============================================================================
+
+-- SP 1: Mencatat hasil inspeksi fisik barang donasi di gudang hub
+CREATE OR REPLACE PROCEDURE sp_record_donation_inspection(
+    p_donation_item_id UUID,
+    p_inspector_id UUID,
+    p_quantity_actual INTEGER,
+    p_inspection_status VARCHAR(30),
+    p_warehouse_id UUID,
+    p_warehouse_location_id UUID,
+    p_notes TEXT DEFAULT NULL
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_item RECORD;
+    v_inv_id UUID;
+    v_inv_code VARCHAR(50);
+BEGIN
+    SELECT id, donation_id, category_id, name, condition, unit, inspection_status
+    INTO v_item
+    FROM donation_items
+    WHERE id = p_donation_item_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Donation item ID % tidak ditemukan.', p_donation_item_id;
+    END IF;
+
+    -- Mencegah barang yang sama masuk stok dua kali
+    IF v_item.inspection_status <> 'pending' THEN
+        RAISE EXCEPTION 'Barang "%" sudah diinspeksi (status: %).', v_item.name, v_item.inspection_status;
+    END IF;
+
+    UPDATE donation_items
+    SET quantity_actual = CASE WHEN p_inspection_status = 'rejected' THEN 0 ELSE p_quantity_actual END,
+        inspection_status = p_inspection_status,
+        inspected_by = p_inspector_id,
+        inspected_at = NOW(),
+        inspection_notes = p_notes,
+        updated_at = NOW()
+    WHERE id = p_donation_item_id;
+
+    -- Barang berstatus rejected tidak masuk ke inventory_items
+    IF p_inspection_status IN ('passed', 'partial') AND p_quantity_actual > 0 THEN
+        v_inv_code := 'INV-' || TO_CHAR(NOW(), 'YYYYMMDD') || '-' || UPPER(SUBSTRING(gen_random_uuid()::TEXT, 1, 8));
+
+        INSERT INTO inventory_items (
+            id, inventory_code, donation_item_id, category_id, warehouse_id,
+            warehouse_location_id, item_name, condition, unit,
+            quantity_received, quantity_available, quantity_reserved,
+            quantity_dispatched, status, received_at, created_at, updated_at
+        ) VALUES (
+            gen_random_uuid(), v_inv_code, v_item.id, v_item.category_id, p_warehouse_id,
+            p_warehouse_location_id, v_item.name, v_item.condition, v_item.unit,
+            p_quantity_actual, p_quantity_actual, 0, 0, 'available', NOW(), NOW(), NOW()
+        ) RETURNING id INTO v_inv_id;
+
+        INSERT INTO inventory_transactions (
+            id, inventory_item_id, transaction_type, quantity,
+            reference_type, reference_id, performed_by, notes, created_at
+        ) VALUES (
+            gen_random_uuid(), v_inv_id, 'RECEIVE', p_quantity_actual,
+            'donation_item', p_donation_item_id, p_inspector_id,
+            COALESCE(p_notes, 'Lolos inspeksi gudang hub'), NOW()
+        );
+    END IF;
+END;
+$$;
+
+-- SP 2: Alokasi inventaris atomik ke kebutuhan program donasi
+CREATE OR REPLACE PROCEDURE sp_allocate_inventory_to_event(
+    p_event_id UUID,
+    p_foundation_id UUID,
+    p_inventory_item_id UUID,
+    p_event_requirement_id UUID,
+    p_quantity INTEGER,
+    p_allocated_by UUID
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_avail INTEGER;
+    v_alloc_id UUID;
+    v_alloc_code VARCHAR(50);
+BEGIN
+    -- Yayasan harus pemilik program, dan kebutuhan harus milik program tersebut
+    IF NOT EXISTS (
+        SELECT 1
+        FROM events e
+        JOIN event_requirements er ON er.event_id = e.id
+        WHERE e.id = p_event_id
+          AND e.foundation_id = p_foundation_id
+          AND er.id = p_event_requirement_id
+    ) THEN
+        RAISE EXCEPTION 'Program, yayasan, dan kebutuhan barang tidak saling berkaitan.';
+    END IF;
+
+    SELECT quantity_available INTO v_avail
+    FROM inventory_items
+    WHERE id = p_inventory_item_id
+    FOR UPDATE;
+
+    IF v_avail IS NULL OR v_avail < p_quantity THEN
+        RAISE EXCEPTION 'Stok tidak mencukupi (tersedia: %, diminta: %).', COALESCE(v_avail, 0), p_quantity;
+    END IF;
+
+    v_alloc_code := 'ALC-' || TO_CHAR(NOW(), 'YYYYMMDD') || '-' || UPPER(SUBSTRING(gen_random_uuid()::TEXT, 1, 8));
+
+    INSERT INTO allocations (
+        id, allocation_code, event_id, foundation_id, allocated_by,
+        status, allocated_at, created_at, updated_at
+    ) VALUES (
+        gen_random_uuid(), v_alloc_code, p_event_id, p_foundation_id, p_allocated_by,
+        'allocated', NOW(), NOW(), NOW()
+    ) RETURNING id INTO v_alloc_id;
+
+    INSERT INTO allocation_items (
+        id, allocation_id, inventory_item_id, event_requirement_id, quantity, created_at, updated_at
+    ) VALUES (
+        gen_random_uuid(), v_alloc_id, p_inventory_item_id, p_event_requirement_id, p_quantity, NOW(), NOW()
+    );
+
+    UPDATE inventory_items
+    SET quantity_available = quantity_available - p_quantity,
+        quantity_reserved  = quantity_reserved + p_quantity,
+        status = CASE
+            WHEN quantity_available - p_quantity = 0 THEN 'reserved'
+            ELSE 'partially_allocated'
+        END,
+        updated_at = NOW()
+    WHERE id = p_inventory_item_id;
+
+    UPDATE event_requirements
+    SET quantity_allocated = quantity_allocated + p_quantity,
+        status = CASE
+            WHEN quantity_allocated + p_quantity >= quantity_target THEN 'fulfilled'
+            ELSE status
+        END,
+        updated_at = NOW()
+    WHERE id = p_event_requirement_id;
+
+    INSERT INTO inventory_transactions (
+        id, inventory_item_id, transaction_type, quantity,
+        reference_type, reference_id, performed_by, notes, created_at
+    ) VALUES (
+        gen_random_uuid(), p_inventory_item_id, 'RESERVE', p_quantity,
+        'allocation', v_alloc_id, p_allocated_by,
+        'Alokasi atomik untuk program donasi', NOW()
+    );
+END;
+$$;
+
+-- SP 3: Konfirmasi penerimaan paket distribusi oleh yayasan
+CREATE OR REPLACE PROCEDURE sp_confirm_shipment_delivery(
+    p_shipment_id UUID,
+    p_received_by UUID,
+    p_has_discrepancy BOOLEAN DEFAULT FALSE,
+    p_discrepancy_notes TEXT DEFAULT NULL
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_ship RECORD;
+    v_new_status VARCHAR(40);
+    rec RECORD;
+BEGIN
+    SELECT id, allocation_id, status INTO v_ship
+    FROM shipments
+    WHERE id = p_shipment_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Pengiriman ID % tidak ditemukan.', p_shipment_id;
+    END IF;
+
+    IF v_ship.status IN ('confirmed_received', 'discrepancy_reported', 'completed') THEN
+        RAISE EXCEPTION 'Pengiriman sudah dikonfirmasi sebelumnya (status: %).', v_ship.status;
+    END IF;
+
+    v_new_status := CASE WHEN p_has_discrepancy THEN 'discrepancy_reported' ELSE 'confirmed_received' END;
+
+    UPDATE shipments
+    SET status = v_new_status,
+        received_by = p_received_by,
+        shipped_at = COALESCE(shipped_at, NOW()),
+        delivered_at = COALESCE(delivered_at, NOW()),
+        confirmed_at = NOW(),
+        discrepancy_notes = p_discrepancy_notes,
+        updated_at = NOW()
+    WHERE id = p_shipment_id;
+
+    -- Alokasi baru dianggap selesai jika tidak ada selisih barang
+    IF NOT p_has_discrepancy THEN
+        UPDATE allocations
+        SET status = 'completed', updated_at = NOW()
+        WHERE id = v_ship.allocation_id;
+
+        UPDATE shipment_items
+        SET quantity_received = quantity, updated_at = NOW()
+        WHERE shipment_id = p_shipment_id;
+    END IF;
+
+    -- Stok hanya dipindahkan jika DISPATCH belum tercatat saat paket diberangkatkan
+    FOR rec IN
+        SELECT si.inventory_item_id, si.quantity
+        FROM shipment_items si
+        WHERE si.shipment_id = p_shipment_id
+          AND NOT EXISTS (
+              SELECT 1 FROM inventory_transactions it
+              WHERE it.inventory_item_id = si.inventory_item_id
+                AND it.transaction_type = 'DISPATCH'
+                AND it.reference_id = p_shipment_id
+          )
+    LOOP
+        UPDATE inventory_items
+        SET quantity_reserved   = quantity_reserved - rec.quantity,
+            quantity_dispatched = quantity_dispatched + rec.quantity,
+            status = CASE WHEN quantity_available = 0 AND quantity_reserved - rec.quantity = 0
+                          THEN 'dispatched' ELSE status END,
+            updated_at = NOW()
+        WHERE id = rec.inventory_item_id;
+
+        INSERT INTO inventory_transactions (
+            id, inventory_item_id, transaction_type, quantity,
+            reference_type, reference_id, performed_by, notes, created_at
+        ) VALUES (
+            gen_random_uuid(), rec.inventory_item_id, 'DISPATCH', rec.quantity,
+            'shipment', p_shipment_id, p_received_by,
+            'Konfirmasi penerimaan paket oleh yayasan', NOW()
+        );
+    END LOOP;
+
+    INSERT INTO shipment_events (
+        id, shipment_id, status, description, recorded_by, recorded_at
+    ) VALUES (
+        gen_random_uuid(), p_shipment_id, v_new_status,
+        COALESCE(p_discrepancy_notes, 'Paket diterima lengkap oleh yayasan penerima'),
+        p_received_by, NOW()
+    );
+END;
+$$;
+
+/*
+CONTOH EKSEKUSI (jalankan satu per satu; setiap CALL mengubah data)
+
+DO $$
+DECLARE
+    v_item  UUID := (SELECT id FROM donation_items WHERE name = 'Tas Ransel Sekolah Anak' LIMIT 1);
+    v_user  UUID := (SELECT id FROM users WHERE email = 'warehouse@godonate.id');
+    v_hub   UUID := (SELECT id FROM warehouses WHERE code = 'HUB-JKT-01');
+    v_rack  UUID := (SELECT id FROM warehouse_locations WHERE code = 'A-01' LIMIT 1);
+BEGIN
+    CALL sp_record_donation_inspection(
+        v_item, v_user, 15, 'passed', v_hub, v_rack,
+        '15 tas ransel anak kondisi baru dan layak distribusi'
+    );
+END $$;
+
+DO $$
+DECLARE
+    v_event UUID := (SELECT id FROM events WHERE slug = 'kelas-literasi-digital-asmat');
+    v_found UUID := (SELECT id FROM foundations WHERE slug = 'yayasan-cahaya-papua-selatan');
+    v_inv   UUID := (SELECT id FROM inventory_items WHERE inventory_code = 'INV-20260402-LP02');
+    v_req   UUID := (SELECT id FROM event_requirements WHERE item_name = 'Laptop / Notebook Edukasi' LIMIT 1);
+    v_admin UUID := (SELECT id FROM users WHERE email = 'admin@godonate.id');
+BEGIN
+    CALL sp_allocate_inventory_to_event(v_event, v_found, v_inv, v_req, 8, v_admin);
+END $$;
+
+DO $$
+DECLARE
+    v_ship UUID := (SELECT id FROM shipments WHERE shipment_code = 'SHP-20260404-SUM1');
+    v_user UUID := (SELECT id FROM users WHERE email = 'yayasan@pelitatimur.org');
+BEGIN
+    CALL sp_confirm_shipment_delivery(v_ship, v_user, FALSE, NULL);
+END $$;
+*/
 
 -- ============================================================================
 -- SECTION 2: OPERATIONAL & ANALYTICAL READ QUERIES (EXECUTABLE DIRECTLY)
@@ -397,211 +683,3 @@ JOIN users u ON u.id = c.reporter_id
 WHERE c.status IN ('open', 'in_progress')
 ORDER BY c.created_at ASC;
 
--- ============================================================================
--- SECTION 3: OPERATIONAL WRITE TEMPLATES (COMMENTED FOR SAFETY)
--- Replace <UUID> / sample values and run the desired block individually.
--- ============================================================================
-
-/*
--- 3.1 Submit a New Donation + Donation Item Atomically
-BEGIN;
-
-WITH new_donation AS (
-    INSERT INTO donations (
-        id, reference_code, donor_id, event_id,
-        shipping_method, shipping_status, submission_status,
-        warehouse_id, donor_city, donor_province,
-        submitted_at, created_at, updated_at
-    ) VALUES (
-        gen_random_uuid(),
-        'DON-2026-0001',
-        '<DONOR_USER_UUID>'::UUID,
-        '<EVENT_UUID>'::UUID,
-        'ship_to_hub',
-        'waiting_shipment',
-        'pending_review',
-        (SELECT id FROM warehouses WHERE code = 'HUB-JKT-01' LIMIT 1),
-        'Jakarta Selatan',
-        'DKI Jakarta',
-        NOW(), NOW(), NOW()
-    )
-    RETURNING id
-)
-INSERT INTO donation_items (
-    id, donation_id, category_id, name, description,
-    quantity_declared, condition, unit, inspection_status,
-    created_at, updated_at
-)
-SELECT
-    gen_random_uuid(),
-    nd.id,
-    (SELECT id FROM item_categories WHERE slug = 'education' LIMIT 1),
-    'Paket Tas & Buku Tulis SD',
-    '10 paket tas sekolah baru beserta buku tulis dan alat tulis dasar',
-    10,
-    'new',
-    'paket',
-    'pending',
-    NOW(), NOW()
-FROM new_donation nd;
-
-COMMIT;
-*/
-
-/*
--- 3.2 Approve Foundation Verification + Record Governance Audit Log
-BEGIN;
-
-UPDATE foundations
-SET
-    verification_status = 'approved',
-    verification_notes = 'Dokumen legalitas dan profil operasional lengkap & terverifikasi.',
-    verified_at = NOW(),
-    updated_at = NOW()
-WHERE id = '<FOUNDATION_UUID>'::UUID
-  AND deleted_at IS NULL;
-
-INSERT INTO audit_logs (
-    id, user_id, action, entity_type, entity_id,
-    old_values, new_values, ip_address, created_at
-) VALUES (
-    gen_random_uuid(),
-    '<PLATFORM_ADMIN_UUID>'::UUID,
-    'foundation.approved',
-    'foundation',
-    '<FOUNDATION_UUID>'::UUID,
-    '{"verification_status": "under_review"}'::JSONB,
-    '{"verification_status": "approved"}'::JSONB,
-    '127.0.0.1'::INET,
-    NOW()
-);
-
-COMMIT;
-*/
-
-/*
--- 3.3 Reserve Inventory Stock for an Event Requirement (Atomic Allocation)
-BEGIN;
-
-WITH target_stock AS (
-    UPDATE inventory_items
-    SET
-        quantity_available = quantity_available - 10,
-        quantity_reserved = quantity_reserved + 10,
-        status = CASE
-            WHEN (quantity_available - 10) = 0 THEN 'reserved'
-            ELSE 'partially_allocated'
-        END,
-        updated_at = NOW()
-    WHERE id = '<INVENTORY_ITEM_UUID>'::UUID
-      AND quantity_available >= 10
-    RETURNING id
-),
-new_alloc AS (
-    INSERT INTO allocations (
-        id, allocation_code, event_id, foundation_id, allocated_by,
-        status, allocated_at, created_at, updated_at
-    )
-    SELECT
-        gen_random_uuid(),
-        'ALLOC-2026-0001',
-        e.id,
-        e.foundation_id,
-        '<OPERATOR_USER_UUID>'::UUID,
-        'allocated',
-        NOW(), NOW(), NOW()
-    FROM events e
-    JOIN target_stock ts ON TRUE
-    WHERE e.id = '<EVENT_UUID>'::UUID
-    RETURNING id
-),
-new_alloc_item AS (
-    INSERT INTO allocation_items (
-        id, allocation_id, inventory_item_id, event_requirement_id,
-        quantity, created_at, updated_at
-    )
-    SELECT
-        gen_random_uuid(),
-        na.id,
-        ts.id,
-        '<EVENT_REQUIREMENT_UUID>'::UUID,
-        10,
-        NOW(), NOW()
-    FROM new_alloc na
-    CROSS JOIN target_stock ts
-    RETURNING allocation_id, inventory_item_id, event_requirement_id, quantity
-)
-UPDATE event_requirements er
-SET
-    quantity_allocated = er.quantity_allocated + nai.quantity,
-    status = CASE
-        WHEN (er.quantity_allocated + nai.quantity) >= er.quantity_target THEN 'fulfilled'
-        ELSE er.status
-    END,
-    updated_at = NOW()
-FROM new_alloc_item nai
-WHERE er.id = nai.event_requirement_id;
-
-INSERT INTO inventory_transactions (
-    id, inventory_item_id, transaction_type, quantity,
-    reference_type, reference_id, performed_by, notes, created_at
-) VALUES (
-    gen_random_uuid(),
-    '<INVENTORY_ITEM_UUID>'::UUID,
-    'RESERVE',
-    10,
-    'event_requirement',
-    '<EVENT_REQUIREMENT_UUID>'::UUID,
-    '<OPERATOR_USER_UUID>'::UUID,
-    'Reservasi stok untuk pemenuhan kebutuhan event',
-    NOW()
-);
-
-COMMIT;
-*/
-
-/*
--- 3.4 Verify Volunteer Attendance & Issue Certificate
-BEGIN;
-
-UPDATE volunteer_attendances
-SET
-    check_out_at = COALESCE(check_out_at, NOW()),
-    hours_logged = 6.50,
-    attendance_status = 'verified',
-    verified_by = '<FOUNDATION_ADMIN_UUID>'::UUID,
-    updated_at = NOW()
-WHERE application_id = '<VOLUNTEER_APPLICATION_UUID>'::UUID;
-
-UPDATE volunteer_applications
-SET
-    status = 'completed',
-    updated_at = NOW()
-WHERE id = '<VOLUNTEER_APPLICATION_UUID>'::UUID;
-
-INSERT INTO volunteer_certificates (
-    id, application_id, certificate_number, volunteer_hours,
-    issued_by, issued_at, created_at, updated_at
-) VALUES (
-    gen_random_uuid(),
-    '<VOLUNTEER_APPLICATION_UUID>'::UUID,
-    'CERT-GD-2026-0001',
-    6.50,
-    '<FOUNDATION_ADMIN_UUID>'::UUID,
-    NOW(), NOW(), NOW()
-)
-ON CONFLICT (application_id) DO NOTHING;
-
-COMMIT;
-*/
-
-/*
--- 3.5 Soft-Delete an Unpublished Draft Event
-UPDATE events
-SET
-    deleted_at = NOW(),
-    updated_at = NOW()
-WHERE id = '<EVENT_UUID>'::UUID
-  AND status = 'draft'
-  AND deleted_at IS NULL;
-*/
