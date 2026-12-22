@@ -16,7 +16,7 @@ enum FoundationStatus: string
     {
         return match ($this) {
             self::DRAFT => 'Draf',
-            self::PENDING => 'Menunggu Verifikasi',
+            self::PENDING => 'Verifikasi',
             self::UNDER_REVIEW => 'Sedang Ditinjau',
             self::REVISION_REQUIRED => 'Perlu Revisi',
             self::APPROVED => 'Terverifikasi',

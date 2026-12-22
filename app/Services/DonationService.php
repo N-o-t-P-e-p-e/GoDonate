@@ -190,7 +190,7 @@ class DonationService
 
         return [
             ['key' => 'submitted', 'label' => 'Donasi Didaftarkan', 'done' => $donation->submitted_at !== null, 'detail' => $donation->submitted_at?->format('d M Y H:i')],
-            ['key' => 'awaiting', 'label' => 'Menunggu Verifikasi', 'done' => $donation->submission_status !== DonationSubmissionStatus::DRAFT, 'detail' => $donation->submission_status->label()],
+            ['key' => 'awaiting', 'label' => 'Verifikasi', 'done' => $donation->submission_status !== DonationSubmissionStatus::DRAFT, 'detail' => $donation->submission_status->label()],
             ['key' => 'approved', 'label' => 'Disetujui Admin', 'done' => $isApproved, 'detail' => $donation->approved_at?->format('d M Y H:i')],
             ['key' => 'waiting_ship', 'label' => 'Menunggu Pengiriman', 'done' => $isApproved, 'detail' => $donation->warehouse?->name],
             ['key' => 'in_transit', 'label' => 'Dikirim ke Donation Hub', 'done' => $isInTransit, 'detail' => $donation->tracking_number ? "{$donation->courier_name} · {$donation->tracking_number}" : null],

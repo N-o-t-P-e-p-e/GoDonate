@@ -16,7 +16,7 @@ enum DonationSubmissionStatus: string
     {
         return match ($this) {
             self::DRAFT => 'Draf',
-            self::PENDING_REVIEW => 'Menunggu Verifikasi',
+            self::PENDING_REVIEW => 'Verifikasi',
             self::UNDER_REVIEW => 'Sedang Ditinjau',
             self::REVISION_REQUIRED => 'Perlu Revisi',
             self::APPROVED => 'Disetujui',

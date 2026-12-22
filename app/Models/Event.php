@@ -94,6 +94,11 @@ class Event extends Model
         return $this->hasOne(ImpactReport::class);
     }
 
+    public function stories(): HasMany
+    {
+        return $this->hasMany(Story::class);
+    }
+
     public function fulfillmentPercentage(): int
     {
         $target = $this->requirements->sum('quantity_target');

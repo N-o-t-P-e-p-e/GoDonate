@@ -85,14 +85,25 @@ class InventoryService
 
             $donation = $item->donation()->with('items', 'warehouse')->firstOrFail();
 
-            if (in_array($status, [InspectionStatus::PASSED, InspectionStatus::PARTIAL], true) && $qtyActual > 0) {
-                $warehouseId = $data['warehouse_id'] ?? $donation->warehouse_id ?? Warehouse::where('status', 'active')->firstOrFail()->id;
+            $targetWarehouseId = $data['warehouse_id']
+                ?? $donation->warehouse_id
+                ?? Warehouse::where('status', 'active')->firstOrFail()->id;
 
+            // Allow 1-step "Receive & Inspect": auto-record hub arrival if not yet marked received
+            if (in_array($donation->shipping_status, [ShippingStatus::NOT_SHIPPED, ShippingStatus::WAITING_SHIPMENT, ShippingStatus::IN_TRANSIT], true)) {
+                $donation->update([
+                    'warehouse_id' => $targetWarehouseId,
+                    'shipping_status' => ShippingStatus::RECEIVED_AT_HUB,
+                    'received_at' => $donation->received_at ?? now(),
+                ]);
+            }
+
+            if (in_array($status, [InspectionStatus::PASSED, InspectionStatus::PARTIAL], true) && $qtyActual > 0) {
                 $inventory = InventoryItem::create([
                     'inventory_code' => $this->generateInventoryCode(),
                     'donation_item_id' => $item->id,
                     'category_id' => $item->category_id,
-                    'warehouse_id' => $warehouseId,
+                    'warehouse_id' => $targetWarehouseId,
                     'warehouse_location_id' => $data['warehouse_location_id'] ?? null,
                     'item_name' => $item->name,
                     'condition' => $data['condition'] ?? $item->condition->value,

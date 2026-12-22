@@ -29,6 +29,7 @@ use App\Models\EventLocation;
 use App\Models\EventRequirement;
 use App\Models\Foundation;
 use App\Models\FoundationDocument;
+use App\Models\FoundationMedia;
 use App\Models\FoundationMember;
 use App\Models\ImpactReport;
 use App\Models\InventoryItem;
@@ -148,10 +149,14 @@ class DatabaseSeeder extends Seeder
             'name' => 'Yayasan Pelita Timur NTT',
             'slug' => 'yayasan-pelita-timur-ntt',
             'description' => 'Organisasi nirlaba yang berfokus pada akses literasi, perpustakaan desa, dan perlengkapan sekolah dasar di Sumba dan pulau-pulau kecil Nusa Tenggara Timur.',
+            'mission' => 'Memastikan setiap anak sekolah dasar di wilayah kepulauan NTT memiliki akses buku bacaan, perlengkapan belajar layak, dan ruang literasi desa yang hidup.',
+            'cover_image' => 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1400&q=80',
             'established_year' => 2017,
             'category' => 'Pendidikan 3T',
+            'focus_areas' => ['Literasi Dasar', 'Perpustakaan Desa', 'Perlengkapan Sekolah', 'Relawan Pengajar'],
             'email' => 'yayasan@pelitatimur.org',
             'phone' => '081239001122',
+            'website' => 'https://pelitatimur.org',
             'address' => 'Jl. Pemuda No. 14, Waikabubak',
             'city' => 'Sumba Barat',
             'province' => 'Nusa Tenggara Timur',
@@ -163,15 +168,34 @@ class DatabaseSeeder extends Seeder
         ]);
         FoundationMember::create(['foundation_id' => $f1->id, 'user_id' => $yayasanOwner1->id, 'role' => 'owner', 'status' => 'active', 'joined_at' => now()->subMonths(3)]);
 
+        foreach ([
+            ['https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1200&q=80', 'Kegiatan membaca bersama siswa SD di pojok literasi Waikabubak', now()->subDays(28), 1],
+            ['https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1200&q=80', 'Penyortiran paket tas dan buku tulis sebelum distribusi ke 4 desa', now()->subDays(19), 2],
+            ['https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1200&q=80', 'Koordinasi relawan pengajar lokal dan pengurus yayasan', now()->subDays(10), 3],
+            ['https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1200&q=80', 'Serah terima perlengkapan belajar untuk pelajar sekolah dasar', now()->subDays(5), 4],
+        ] as [$img, $caption, $takenAt, $order]) {
+            FoundationMedia::create([
+                'foundation_id' => $f1->id,
+                'image_path' => $img,
+                'caption' => $caption,
+                'taken_at' => $takenAt,
+                'sort_order' => $order,
+            ]);
+        }
+
         $f2 = Foundation::create([
             'owner_user_id' => $yayasanOwner2->id,
             'name' => 'Yayasan Cahaya Papua Selatan',
             'slug' => 'yayasan-cahaya-papua-selatan',
             'description' => 'Mendorong pemerataan literasi digital dan sanitasi sekolah dasar di wilayah pesisir dan pedalaman Papua Selatan.',
+            'mission' => 'Menghadirkan perangkat belajar digital serta fasilitas sanitasi dasar bagi sekolah-sekolah di pesisir Asmat dan Mappi secara berkelanjutan.',
+            'cover_image' => 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1400&q=80',
             'established_year' => 2019,
             'category' => 'Pendidikan & Kesehatan',
+            'focus_areas' => ['Literasi Digital', 'Sanitasi Sekolah', 'Kesehatan Dasar', 'Pelatihan Guru'],
             'email' => 'yayasan@cahayapapua.org',
             'phone' => '081344009988',
+            'website' => 'https://cahayapapua.org',
             'address' => 'Jl. Yos Sudarso No. 8, Agats',
             'city' => 'Asmat',
             'province' => 'Papua Selatan',
@@ -182,6 +206,20 @@ class DatabaseSeeder extends Seeder
             'verified_at' => now()->subMonths(2),
         ]);
         FoundationMember::create(['foundation_id' => $f2->id, 'user_id' => $yayasanOwner2->id, 'role' => 'owner', 'status' => 'active', 'joined_at' => now()->subMonths(2)]);
+
+        foreach ([
+            ['https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80', 'Pelatihan literasi komputer dasar untuk guru dan siswa SMP di Agats', now()->subDays(22), 1],
+            ['https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1200&q=80', 'Distribusi perlengkapan P3K dan edukasi sanitasi bersih sekolah', now()->subDays(14), 2],
+            ['https://images.unsplash.com/photo-1593113630400-ea4288922497?auto=format&fit=crop&w=1200&q=80', 'Tim logistik yayasan mengangkut paket bantuan menuju dermaga', now()->subDays(7), 3],
+        ] as [$img, $caption, $takenAt, $order]) {
+            FoundationMedia::create([
+                'foundation_id' => $f2->id,
+                'image_path' => $img,
+                'caption' => $caption,
+                'taken_at' => $takenAt,
+                'sort_order' => $order,
+            ]);
+        }
 
         $f3 = Foundation::create([
             'owner_user_id' => $yayasanOwner3->id,
@@ -637,7 +675,7 @@ class DatabaseSeeder extends Seeder
             'execution_date' => now()->subDays(12)->toDateString(),
             'beneficiaries_reached' => 140,
             'items_distributed' => 30,
-            'report_summary' => 'Sebanyak 30 meja belajar lipat dari Donation Hub Jakarta berhasil dirakit bersama relawan dan warga Desa Bodae untuk digunakan di 3 ruang kelas SD.',
+            'report_summary' => 'Sebanyak 30 meja belajar lipat dari Donation Hub Jakarta berhasil dirakit bersama relawan dan warga Desa Bodae untuk digunakan di 3 ruang kelas SD. Proses penataan juga dilengkapi pemasangan rak buku bacaan agar siswa dapat belajar dengan lebih nyaman dan teratur. Seluruh bantuan telah diserahterimakan secara resmi kepada pihak sekolah dan langsung dimanfaatkan dalam kegiatan belajar mengajar harian.',
             'challenges' => 'Gelombang laut sempat menunda kapal penyeberangan 1 hari.',
             'outcome' => 'Seluruh 140 siswa kini belajar menggunakan meja layak pakai dengan pojok baca aktif.',
             'testimonial' => 'Anak-anak jauh lebih bersemangat membaca setelah meja baru datang. — Kepala Sekolah SD Sabu Timur',
@@ -655,7 +693,20 @@ class DatabaseSeeder extends Seeder
             'slug' => 'tiga-hari-menata-pojok-baca-sabu-timur',
             'category' => 'volunteer',
             'excerpt' => 'Ketika 30 meja lipat dan relawan dari Bandung bertemu semangat belajar anak-anak pesisir NTT.',
-            'body' => "Perjalanan laut menuju Pulau Sabu membawa puluhan meja belajar hasil donasi masyarakat.\n\nSesampainya di Desa Bodae, warga desa dan guru sekolah bahu-membahu membongkar kemasan dan menata ruang kelas. Di akhir hari ketiga, pojok baca resmi dibuka dan langsung dipenuhi siswa yang berebut memilih buku cerita.",
+            'body' => implode("\n\n", [
+                'Pagi masih gelap ketika kapal penyeberangan kami merapat di pelabuhan kecil Pulau Sabu. Di dalam palka, tersusun rapi tiga puluh meja belajar lipat dan puluhan kardus buku cerita yang dua pekan sebelumnya baru saja melalui pemeriksaan fisik di Donation Hub Jakarta. Bau garam laut bercampur dengan rasa lega: setelah tertahan satu hari karena gelombang tinggi, seluruh paket akhirnya tiba utuh tanpa satu pun engsel patah.',
+                'Perjalanan menuju Desa Bodae ditempuh sekitar satu jam menyusuri jalanan berbatu dengan pikap milik warga setempat. Begitu mobil berhenti di halaman sekolah dasar, anak-anak kelas tiga dan empat sudah berbaris di teras kelas, menatap kardus-kardus cokelat bertuliskan kode referensi donasi dengan mata berbinar.',
+                '## Hari Pertama: Membongkar Kemasan Bersama Warga',
+                'Kami tidak bekerja sendirian. Dalam hitungan menit, para guru, orang tua murid, hingga pemuda desa ikut turun tangan mengangkat paket ke dalam tiga ruang kelas yang lantainya baru saja disapu bersih. Setiap meja yang keluar dari plastik pelindung langsung diuji kestabilannya oleh anak-anak yang tak sabar ingin mencoba menulis di atas permukaan rata—sesuatu yang sebelumnya hanya bisa mereka lakukan sambil bersila di atas tikar.',
+                '> "Selama ini kalau hujan deras, anak-anak harus bergeser ke tengah ruangan sambil memangku buku tulis. Melihat tiga puluh meja baru berdiri rapi di kelas rasanya seperti mimpi yang datang lebih cepat." — Ibu Martha, Guru Kelas 4 SD Sabu Timur',
+                'Salah satu hal yang paling terasa manfaatnya di lapangan adalah kurasi sejak awal di hub. Tidak ada satu pun buku yang halamannya robek atau meja yang bautnya hilang. Bagi tim relawan yang hanya memiliki waktu tiga hari di pulau kecil dengan akses toko perkakas terbatas, kualitas barang yang sudah lolos inspeksi benar-benar menghemat setengah tenaga kerja kami.',
+                '## Hari Kedua: Menyusun Rak dan Mengelompokkan Bacaan',
+                'Hari kedua kami fokuskan pada pembangunan pojok baca di sudut ruang kelas. Bersama Maria dari Yayasan Pelita Timur, kami memilah ratusan buku bacaan menjadi tiga tingkat kesulitan: buku bergambar untuk kelas awal, kisah petualangan nusantara untuk kelas menengah, dan ensiklopedia sains sederhana untuk kelas lima dan enam.',
+                'Di sela-sela penataan, kami mengajak anak-anak membuat kartu peminjaman sederhana dari karton warna-warni. Mereka menuliskan nama masing-masing dengan huruf kapital besar-besar, lalu memilih satu buku pertama yang ingin mereka baca selesai jam sekolah. Antusiasme itu membuat waktu terasa berjalan begitu cepat hingga sore menjelang.',
+                '## Hari Ketiga: Ruang Kelas yang Kembali Hidup',
+                'Pada pagi hari ketiga, pojok baca resmi dibuka. Tidak ada seremoni mewah—hanya lonceng sekolah yang berbunyi lebih ceria, diikuti seratus empat puluh siswa yang masuk kelas, duduk di belakang meja belajar baru mereka, dan mulai membuka halaman pertama buku cerita masing-masing.',
+                'Sebelum kami berpamitan menuju pelabuhan, seorang siswa kelas lima menyodorkan secarik gambar kapal laut dengan tulisan kecil di bawahnya: "Terima kasih kakak-kakak dan Bapak Ibu pengirim buku." Di momen itulah seluruh lelah perjalanan laut terasa lunas terbayar. Donasi barang yang tampak sederhana di kota besar ternyata bisa mengubah cara satu sekolah menatap masa depannya.',
+            ]),
             'cover_image' => 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=1200&q=80',
             'status' => 'published',
             'published_at' => now()->subDays(4),
@@ -669,10 +720,46 @@ class DatabaseSeeder extends Seeder
             'slug' => 'mengapa-centralized-donation-hub-penting-untuk-3t',
             'category' => 'education',
             'excerpt' => 'Pemeriksaan kualitas fisik sebelum pengiriman antarpulau memastikan biaya logistik tidak terbuang untuk barang yang tidak layak.',
-            'body' => "Mengirimkan bantuan ke wilayah Tertinggal, Terdepan, dan Terluar membutuhkan biaya transportasi laut dan udara yang tinggi.\n\nMelalui Centralized Donation Hub, setiap barang diperiksa kualitasnya, dikelompokkan berdasarkan kebutuhan spesifik yayasan, dan baru dikirimkan ketika jumlah serta kesesuaiannya sudah tervalidasi.",
+            'body' => implode("\n\n", [
+                'Dalam banyak gerakan donasi barang konvensional, niat baik sering kali terbentur kenyataan logistik di lapangan. Ketika paket dikirim langsung tanpa penyaringan dari ratusan alamat donatur menuju daerah Tertinggal, Terdepan, dan Terluar (3T), tidak jarang sepertiga hingga separuh isi kardus justru tidak sesuai kebutuhan—mulai dari pakaian sobek, buku pelajaran kurikulum lama yang halamannya terlepas, hingga perangkat elektronik tanpa pengisi daya.',
+                'Di wilayah dengan biaya kargo laut dan udara yang mahal, mengirimkan barang tidak layak bukan sekadar pemborosan ongkos kirim. Ia juga membebani yayasan lokal yang sumber dayanya terbatas, karena mereka terpaksa menghabiskan waktu berhari-hari menyortir dan membuang barang rusak alih-alih fokus mendampingi masyarakat.',
+                '## Masalah Tersembunyi dalam Donasi Langsung',
+                'Sebagian besar donatur sebenarnya ingin memberikan bantuan terbaik, tetapi tidak selalu mengetahui spesifikasi kondisi yang dibutuhkan di lokasi tujuan. Tanpa standar kondisi yang jelas—seperti perbedaan antara kondisi baru, seperti baru, baik, dan cukup baik—ekspektasi pengirim dan penerima sering tidak bertemu.',
+                'Selain itu, pengiriman satuan dalam paket-paket kecil dari berbagai kota menuju satu pulau terpencil menciptakan biaya angkut berlipat ganda. Konsolidasi pengiriman menjadi kunci agar setiap rupiah dan setiap kilogram muatan kapal benar-benar membawa manfaat maksimal.',
+                '> "Setiap kilogram kargo menuju daerah kepulauan sangat berharga. Karena itu, hanya barang yang benar-benar layak pakai dan sesuai permintaan yayasan yang boleh diberangkatkan." — Raka Pratama, Koordinator Donation Hub Jakarta',
+                '## Bagaimana Alur Terpusat Bekerja di GoDonate',
+                'Di GoDonate, setiap donasi melewati empat lapis kendali yang transparan. Pertama, donatur mengajukan detail dan foto barang terlebih dahulu agar tim admin dapat memeriksa kesesuaian awal sebelum paket dikirim. Kedua, setelah tiba di Donation Hub, petugas gudang melakukan inspeksi fisik unit per unit dan mencatat jumlah aktual yang lolos ke dalam inventaris terstruktur.',
+                'Ketiga, stok yang tersedia di rak hub dialokasikan secara presisi ke kebutuhan program yayasan yang sedang aktif—memastikan tidak terjadi alokasi ganda maupun pengiriman barang yang tidak diminta. Keempat, seluruh paket menuju satu wilayah digabungkan dalam satu pengiriman kargo terukur, lengkap dengan bukti serah terima dari yayasan penerima.',
+                '## Transparansi yang Membangun Kepercayaan Jangka Panjang',
+                'Manfaat terbesar dari sistem hub terpusat justru dirasakan oleh donatur sendiri. Alih-alih melepas paket tanpa tahu kabarnya, donatur dapat melacak perjalanan barangnya dari tahap verifikasi, hasil inspeksi fisik, alokasi ke program spesifik, hingga laporan dampak yang telah diaudit admin.',
+                'Ketika proses berjalan rapi dan jujur, kepercayaan tumbuh. Donatur merasa tenang karena kontribusinya benar-benar sampai ke tangan yang tepat, sementara yayasan di wilayah 3T dapat merencanakan program pendidikan dan kesehatan mereka dengan kepastian pasokan yang jauh lebih baik.',
+            ]),
             'cover_image' => 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1200&q=80',
             'status' => 'published',
             'published_at' => now()->subDays(2),
+        ]);
+
+        Story::create([
+            'author_id' => $yayasanOwner2->id,
+            'event_id' => $ev2->id,
+            'foundation_id' => $f2->id,
+            'title' => 'Menyalakan Kelas Digital Pertama di Pesisir Asmat',
+            'slug' => 'menyalakan-kelas-digital-pertama-di-pesisir-asmat',
+            'category' => 'impact',
+            'excerpt' => 'Bagaimana laptop bekas layak pakai dari para pekerja kota membuka jendela belajar baru bagi pelajar SMP di Papua Selatan.',
+            'body' => implode("\n\n", [
+                'Di banyak kota besar, sebuah laptop berusia tiga atau empat tahun sering kali hanya tersimpan di dalam laci setelah pemiliknya berganti perangkat baru. Namun di Agats, Kabupaten Asmat, perangkat dengan spesifikasi serupa bisa menjadi jembatan pertama bagi puluhan siswa sekolah menengah untuk mengenal cara mengetik laporan, membuat presentasi, hingga belajar membaca peta digital.',
+                'Selama bertahun-tahun, pelajaran informatika di beberapa sekolah pesisir terpaksa diajarkan hanya dengan menggambar tampilan papan ketik di papan tulis kapur. Para guru sebenarnya memiliki semangat besar, tetapi keterbatasan unit komputer membuat praktik langsung menjadi kemewahan yang sulit dijangkau.',
+                '## Kurasi Perangkat Sebelum Menyeberang Laut',
+                'Tantangan terbesar dalam donasi perangkat elektronik untuk wilayah 3T adalah daya tahan baterai, kelengkapan adaptor, serta perangkat lunak edukasi yang dapat berjalan tanpa koneksi internet stabil. Melalui kolaborasi bersama relawan teknologi di Donation Hub, setiap laptop yang masuk dibersihkan, diperiksa kesehatan penyimpanannya, dan dipasang materi belajar luring sebelum dikemas dalam peti tahan lembap.',
+                '> "Saat layar laptop pertama menyala dan seorang siswa berhasil mengetik namanya sendiri lalu menyimpannya sebagai dokumen, seluruh ruangan langsung bertepuk tangan." — Yohanes Mabel, Yayasan Cahaya Papua Selatan',
+                '## Melatih Guru agar Dampak Tetap Berjalan',
+                'Kami menyadari bahwa perangkat keras saja tidak pernah cukup. Selama lima hari pertama setelah pengiriman tiba, relawan teknologi mendampingi para guru lokal dalam sesi pelatihan singkat mengenai perawatan dasar perangkat, manajemen daya listrik sekolah, serta penyusunan modul praktik mingguan untuk siswa.',
+                'Kini, jadwal pemakaian ruang belajar digital selalu penuh dari Senin hingga Sabtu. Setiap kelompok berisi dua hingga tiga siswa agar semua anak mendapat giliran langsung memegang papan ketik. Dari perangkat bekas yang kembali berguna, tumbuh rasa percaya diri baru bahwa anak-anak pesisir Papua Selatan pun berhak berdiri sejajar dalam era digital.',
+            ]),
+            'cover_image' => 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1200&q=80',
+            'status' => 'published',
+            'published_at' => now()->subDay(),
         ]);
 
         // 11. Sample Notification & Audit Log

@@ -62,9 +62,19 @@ class FoundationVolunteerController extends Controller
             'attendance_status' => ['required', Rule::enum(AttendanceStatus::class)],
             'hours_logged' => ['required', 'numeric', 'min:0', 'max:500'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'issue_certificate' => ['nullable', 'boolean'],
         ]);
 
         $this->volunteerService->recordAttendance($application, $validated, $request->user());
+
+        if (
+            $request->boolean('issue_certificate')
+            && $validated['attendance_status'] === AttendanceStatus::VERIFIED->value
+        ) {
+            $cert = $this->volunteerService->issueCertificate($application->fresh(['attendance', 'certificate', 'opportunity.event', 'user']), $request->user());
+
+            return back()->with('success', "Kehadiran divalidasi & sertifikat {$cert->certificate_number} berhasil diterbitkan untuk {$application->user->name}.");
+        }
 
         return back()->with('success', 'Kehadiran dan jam kontribusi volunteer berhasil divalidasi.');
     }

@@ -25,9 +25,16 @@ class VolunteerDashboardController extends Controller
             ->filter(fn ($a) => $a->attendance?->attendance_status === AttendanceStatus::VERIFIED)
             ->sum(fn ($a) => (float) $a->attendance->hours_logged);
 
-        $certificates = $applications->pluck('certificate')->filter();
+        $certificates = $applications->pluck('certificate')->filter()->values();
+        $acceptedApps = $applications->where('status', VolunteerApplicationStatus::ACCEPTED)->values();
+        $pendingApps = $applications->whereIn('status', [
+            VolunteerApplicationStatus::APPLIED,
+            VolunteerApplicationStatus::UNDER_REVIEW,
+            VolunteerApplicationStatus::WAITLISTED,
+        ])->values();
 
         $userSkills = collect($user->profile?->skills ?? [])->map(fn ($s) => mb_strtolower((string) $s));
+        $hasSkills = $userSkills->isNotEmpty();
 
         $recommended = VolunteerOpportunity::query()
             ->with(['event.foundation', 'event.location'])
@@ -44,6 +51,8 @@ class VolunteerDashboardController extends Controller
 
         $stats = [
             'total_applications' => $applications->count(),
+            'pending_applications' => $pendingApps->count(),
+            'upcoming_missions' => $acceptedApps->count(),
             'accepted_or_completed' => $applications->whereIn('status', [
                 VolunteerApplicationStatus::ACCEPTED,
                 VolunteerApplicationStatus::COMPLETED,
@@ -52,7 +61,14 @@ class VolunteerDashboardController extends Controller
             'certificates_count' => $certificates->count(),
         ];
 
-        return view('pages.volunteer.dashboard', compact('applications', 'stats', 'certificates', 'recommended'));
+        return view('pages.volunteer.dashboard', compact(
+            'applications',
+            'acceptedApps',
+            'pendingApps',
+            'hasSkills',
+            'stats',
+            'certificates',
+            'recommended'
+        ));
     }
 }
-

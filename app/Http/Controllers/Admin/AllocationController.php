@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Allocation;
 use App\Models\Event;
 use App\Services\AllocationService;
+use App\Services\ShipmentService;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,10 @@ use Illuminate\View\View;
 
 class AllocationController extends Controller
 {
-    public function __construct(private AllocationService $allocationService) {}
+    public function __construct(
+        private AllocationService $allocationService,
+        private ShipmentService $shipmentService
+    ) {}
 
     public function index(): View
     {
@@ -49,6 +53,8 @@ class AllocationController extends Controller
             'inventory_item_id' => ['required', 'uuid', 'exists:inventory_items,id'],
             'quantity' => ['required', 'integer', 'min:1'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'auto_create_shipment' => ['nullable', 'boolean'],
+            'destination_address' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $event = Event::with('foundation.owner')->findOrFail($validated['event_id']);
@@ -64,6 +70,16 @@ class AllocationController extends Controller
                 $request->user(),
                 $validated['notes'] ?? null
             );
+
+            if ($request->boolean('auto_create_shipment')) {
+                $shipment = $this->shipmentService->createFromAllocation(
+                    $allocation,
+                    ['destination_address' => $validated['destination_address'] ?? null],
+                    $request->user()
+                );
+
+                return back()->with('success', "Alokasi {$allocation->allocation_code} & instruksi kirim {$shipment->shipment_code} berhasil dibuat — siap dikemas Donation Hub.");
+            }
         } catch (DomainException $e) {
             return back()->with('error', $e->getMessage());
         }

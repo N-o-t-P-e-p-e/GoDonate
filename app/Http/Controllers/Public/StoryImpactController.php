@@ -33,9 +33,17 @@ class StoryImpactController extends Controller
     public function show(Story $story): View
     {
         abort_unless($story->status === 'published', 404);
-        $story->load(['foundation', 'event', 'author']);
+        $story->load(['foundation', 'event.location', 'author']);
 
-        return view('pages.public.stories.show', compact('story'));
+        $moreStories = Story::query()
+            ->with(['author', 'foundation'])
+            ->where('status', 'published')
+            ->whereKeyNot($story->id)
+            ->latest('published_at')
+            ->limit(3)
+            ->get();
+
+        return view('pages.public.stories.show', compact('story', 'moreStories'));
     }
 }
 

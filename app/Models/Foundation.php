@@ -19,9 +19,12 @@ class Foundation extends Model
         'name',
         'slug',
         'description',
+        'mission',
         'logo',
+        'cover_image',
         'established_year',
         'category',
+        'focus_areas',
         'email',
         'phone',
         'website',
@@ -41,6 +44,7 @@ class Foundation extends Model
         return [
             'verification_status' => FoundationStatus::class,
             'verified_at' => 'datetime',
+            'focus_areas' => 'array',
         ];
     }
 
@@ -64,6 +68,16 @@ class Foundation extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(FoundationDocument::class);
+    }
+
+    public function media(): HasMany
+    {
+        return $this->hasMany(FoundationMedia::class)->orderBy('sort_order');
+    }
+
+    public function stories(): HasMany
+    {
+        return $this->hasMany(Story::class);
     }
 
     public function events(): HasMany

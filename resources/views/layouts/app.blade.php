@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'GoDonate — Donasi Barang & Volunteer untuk Daerah 3T')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/godonate-logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,10 +16,10 @@
 <body class="min-h-screen flex flex-col bg-[#f8f9fb] text-slate-900 antialiased">
     @php
         $navLinks = [
-            ['route' => 'events.index', 'match' => 'events.*', 'label' => 'Program'],
-            ['route' => 'needs.index', 'match' => 'needs.*', 'label' => 'Kebutuhan'],
-            ['route' => 'volunteers.index', 'match' => 'volunteers.*', 'label' => 'Volunteer'],
             ['route' => 'foundations.index', 'match' => 'foundations.*', 'label' => 'Yayasan'],
+            ['route' => 'events.index', 'match' => 'events.*', 'label' => 'Program'],
+            ['route' => 'volunteers.index', 'match' => 'volunteers.*', 'label' => 'Volunteer'],
+            ['route' => 'needs.index', 'match' => 'needs.*', 'label' => 'Kebutuhan'],
             ['route' => 'stories.index', 'match' => 'stories.*', 'label' => 'Dampak'],
             ['route' => 'about', 'match' => 'about', 'label' => 'Tentang'],
         ];
@@ -34,13 +35,11 @@
         };
     @endphp
 
-    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 gd-btn-primary">Lewati ke konten</a>
-
     {{-- Sticky Frosted White Header --}}
     <header class="gd-nav sticky top-0 z-40" x-data="{ mobileOpen: false }" @keydown.escape.window="mobileOpen = false">
-        <div class="gd-container h-[68px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 shrink-0 no-underline text-slate-900">
-                <span class="w-7 h-7 rounded-[8px] bg-blue-600 text-white inline-flex items-center justify-center font-semibold text-xs" aria-hidden="true">G</span>
+        <div class="gd-container h-[68px] flex items-center justify-between gap-4">
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0 no-underline text-slate-900">
+                <img src="{{ asset('images/godonate-logo.png') }}" alt="GoDonate" class="w-8 h-8 rounded-[8px] object-contain shrink-0">
                 <span class="text-[17px] font-semibold tracking-tight">GoDonate</span>
             </a>
 
@@ -149,7 +148,7 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
                 <div class="col-span-2 md:col-span-1 space-y-3">
                     <div class="flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-[8px] bg-blue-600 text-white inline-flex items-center justify-center font-semibold text-xs" aria-hidden="true">G</span>
+                        <img src="{{ asset('images/godonate-logo.png') }}" alt="GoDonate" class="w-7 h-7 rounded-[7px] object-contain shrink-0">
                         <span class="text-sm font-semibold text-slate-900">GoDonate</span>
                     </div>
                     <p class="text-xs leading-relaxed text-slate-500 max-w-xs">

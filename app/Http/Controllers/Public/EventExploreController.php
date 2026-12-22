@@ -64,21 +64,32 @@ class EventExploreController extends Controller
         }
 
         $event->load([
-            'foundation',
+            'foundation.media',
             'location',
             'category',
             'requirements.category',
             'volunteerOpportunities',
             'impactReport.media',
             'allocations.shipments',
+            'stories' => fn ($q) => $q->where('status', 'published')->latest('published_at'),
         ]);
+
+        $relatedStories = $event->stories;
+        if ($relatedStories->isEmpty() && $event->foundation_id) {
+            $relatedStories = \App\Models\Story::query()
+                ->where('status', 'published')
+                ->where('foundation_id', $event->foundation_id)
+                ->latest('published_at')
+                ->limit(2)
+                ->get();
+        }
 
         $isSaved = auth()->check() && auth()->user()->savedItems()
             ->where('saveable_type', 'event')
             ->where('saveable_id', $event->id)
             ->exists();
 
-        return view('pages.public.events.show', compact('event', 'isSaved'));
+        return view('pages.public.events.show', compact('event', 'isSaved', 'relatedStories'));
     }
 }
 

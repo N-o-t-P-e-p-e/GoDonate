@@ -19,6 +19,13 @@ class NeedBoardController extends Controller
             ->whereHas('event', fn ($q) => $q->where('status', EventStatus::PUBLISHED->value))
             ->whereColumn('quantity_allocated', '<', 'quantity_target');
 
+        if ($search = $request->string('q')->trim()->value()) {
+            $query->where(function ($q) use ($search): void {
+                $q->where('item_name', 'like', "%{$search}%")
+                    ->orWhereHas('event', fn ($eq) => $eq->where('title', 'like', "%{$search}%"));
+            });
+        }
+
         if ($categoryId = $request->string('category')->trim()->value()) {
             $query->where('item_category_id', $categoryId);
         }
@@ -41,4 +48,3 @@ class NeedBoardController extends Controller
         return view('pages.public.needs.index', compact('needs', 'categories', 'provinces'));
     }
 }
-

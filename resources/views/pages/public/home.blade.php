@@ -8,10 +8,10 @@
         <div class="gd-container space-y-12">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-6 space-y-6">
-                    <span class="gd-pill bg-blue-50 text-blue-700 border-blue-200">
+                    <!-- <span class="gd-pill bg-blue-50 text-blue-700 border-blue-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
                         Donation Hub &amp; Volunteer untuk Daerah 3T
-                    </span>
+                    </span> -->
 
                     <h1 class="gd-display-hero">
                         Salurkan barang layak pakai dengan tenang, tepat sasaran, dan transparan.
@@ -43,13 +43,13 @@
                                 class="w-full h-full object-cover"
                             >
                         </div>
-                        <div class="absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-xl px-4 py-3 shadow-sm flex items-center gap-3">
+                        <!-- <div class="absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-xl px-4 py-3 shadow-sm flex items-center gap-3">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
                             <div class="text-xs">
                                 <p class="font-medium text-slate-900">Terhubung ke {{ number_format($stats['verified']['foundations']) }} Yayasan Terverifikasi</p>
                                 <p class="text-slate-500">Distribusi tervalidasi ke Nusa Tenggara Timur, Papua &amp; wilayah 3T</p>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
             </div>

@@ -132,9 +132,12 @@ CREATE TABLE IF NOT EXISTS foundations (
     name VARCHAR(255) NOT NULL,
     slug VARCHAR(255) NOT NULL UNIQUE,
     description TEXT NOT NULL,
+    mission TEXT NULL,
     logo VARCHAR(255) NULL,
+    cover_image VARCHAR(255) NULL,
     established_year SMALLINT NULL,
     category VARCHAR(100) NULL,
+    focus_areas JSONB NULL,
     email VARCHAR(255) NOT NULL,
     phone VARCHAR(40) NOT NULL,
     website VARCHAR(255) NULL,
@@ -188,6 +191,19 @@ CREATE TABLE IF NOT EXISTS foundation_documents (
         verification_status IN ('pending', 'approved', 'rejected', 'revision_required')
     )
 );
+
+CREATE TABLE IF NOT EXISTS foundation_media (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    foundation_id UUID NOT NULL REFERENCES foundations(id) ON DELETE CASCADE,
+    image_path VARCHAR(255) NOT NULL,
+    caption VARCHAR(255) NULL,
+    taken_at DATE NULL,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NULL,
+    updated_at TIMESTAMPTZ NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_foundation_media_foundation_sort ON foundation_media (foundation_id, sort_order);
 
 -- ============================================================================
 -- 4. ITEM CATEGORIES, EVENTS & REQUIREMENTS

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard — GoDonate')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/godonate-logo.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,9 +19,48 @@
     $foundation = $authUser->activeFoundation();
     $isHubStaff = $authUser->hasAnyRole(['warehouse_operator', 'platform_admin']);
     $isAdmin = $authUser->hasRole('platform_admin');
+
+    // Determine active workspace from current route, or fallback to user's primary operational role
+    $activeWorkspace = match (true) {
+        request()->routeIs('admin.*') => 'admin',
+        request()->routeIs('warehouse.*') => 'warehouse',
+        request()->routeIs('foundation.*') => 'foundation',
+        request()->routeIs('volunteer.*') => 'volunteer',
+        request()->routeIs('donor.*') => 'donor',
+        $isAdmin => 'admin',
+        $isHubStaff => 'warehouse',
+        $foundation !== null => 'foundation',
+        $authUser->hasRole('volunteer') && ! $authUser->hasRole('donor') => 'volunteer',
+        default => 'donor',
+    };
+
+    $workspaces = [
+        ['key' => 'donor', 'label' => 'Donatur', 'route' => route('donor.dashboard')],
+        ['key' => 'volunteer', 'label' => 'Volunteer', 'route' => route('volunteer.dashboard')],
+    ];
+    if ($foundation) {
+        $workspaces[] = ['key' => 'foundation', 'label' => 'Yayasan', 'route' => route('foundation.dashboard')];
+    }
+    if ($isHubStaff) {
+        $workspaces[] = ['key' => 'warehouse', 'label' => 'Hub', 'route' => route('warehouse.dashboard')];
+    }
+    if ($isAdmin) {
+        $workspaces[] = ['key' => 'admin', 'label' => 'Admin', 'route' => route('admin.dashboard')];
+    }
+
+    $headerCta = match ($activeWorkspace) {
+        'volunteer' => ['url' => route('volunteers.index'), 'label' => 'Cari Peluang', 'short' => 'Peluang'],
+        'foundation' => $foundation && $foundation->isApproved()
+            ? ['url' => route('foundation.events.create'), 'label' => '+ Buat Program', 'short' => '+ Program']
+            : ['url' => route('foundation.profile'), 'label' => 'Profil Yayasan', 'short' => 'Yayasan'],
+        'warehouse' => ['url' => route('warehouse.incoming.index'), 'label' => 'Paket Masuk', 'short' => 'Paket'],
+        'admin' => ['url' => route('admin.verifications.index'), 'label' => 'Pusat Verifikasi', 'short' => 'Verifikasi'],
+        default => request()->routeIs('donor.donations.create')
+            ? null
+            : ['url' => route('donor.donations.create'), 'label' => 'Donasikan Barang', 'short' => '+ Donasi'],
+    };
 @endphp
 <body class="min-h-screen bg-[#f8f9fb] text-slate-900 antialiased" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
-    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] gd-btn-primary">Lewati ke konten</a>
 
     <div class="min-h-screen lg:flex">
         {{-- Sidebar: off-canvas on mobile, sticky on desktop --}}
@@ -31,8 +71,8 @@
             aria-label="Menu dashboard"
         >
             <div class="h-[68px] px-5 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <a href="{{ route('home') }}" class="flex items-center gap-2 no-underline text-slate-900">
-                    <span class="w-7 h-7 rounded-[8px] bg-blue-600 text-white inline-flex items-center justify-center font-semibold text-xs" aria-hidden="true">G</span>
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 no-underline text-slate-900">
+                    <img src="{{ asset('images/godonate-logo.png') }}" alt="GoDonate" class="w-8 h-8 rounded-[8px] object-contain shrink-0">
                     <span class="text-[16px] font-semibold tracking-tight">GoDonate</span>
                 </a>
                 <button type="button" @click="sidebarOpen = false" class="lg:hidden gd-btn-text px-2 -mr-2" aria-label="Tutup menu">
@@ -40,60 +80,81 @@
                 </button>
             </div>
 
-            <nav class="flex-1 overflow-y-auto px-3 py-5 space-y-6 text-[13px]">
-                <div>
-                    <p class="gd-side-heading">Donasi</p>
-                    <div class="space-y-0.5">
-                        <x-side-link :href="route('donor.dashboard')" :active="['donor.dashboard']">Ringkasan</x-side-link>
-                        <x-side-link :href="route('donor.donations.index')" :active="['donor.donations.index', 'donor.donations.show']">Lacak donasi</x-side-link>
-                    </div>
+            {{-- Workspace Switcher: keeps sidebar calm & focused on one role at a time --}}
+            <div class="px-3 pt-4 pb-3 border-b border-slate-100 shrink-0">
+                <p class="px-1.5 mb-2 text-[11px] font-medium text-slate-400">Ruang Kerja</p>
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach($workspaces as $ws)
+                        <a
+                            href="{{ $ws['route'] }}"
+                            class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors no-underline {{ $activeWorkspace === $ws['key'] ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900' }}"
+                        >
+                            {{ $ws['label'] }}
+                        </a>
+                    @endforeach
                 </div>
+            </div>
 
-                <div>
-                    <p class="gd-side-heading">Volunteer</p>
-                    <div class="space-y-0.5">
-                        <x-side-link :href="route('volunteer.dashboard')" :active="['volunteer.dashboard']">Kegiatan saya</x-side-link>
-                        <x-side-link :href="route('volunteer.applications.index')" :active="['volunteer.applications.*', 'volunteer.certificates.*']">Lamaran &amp; sertifikat</x-side-link>
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6 text-[13px]">
+                @if($activeWorkspace === 'donor')
+                    <div>
+                        <p class="gd-side-heading">Alur Donatur</p>
+                        <div class="space-y-0.5">
+                            <x-side-link :href="route('donor.dashboard')" :active="['donor.dashboard']">Ringkasan &amp; Alur</x-side-link>
+                            <x-side-link :href="route('donor.donations.create')" :active="['donor.donations.create']">1. Donasikan Barang</x-side-link>
+                            <x-side-link :href="route('donor.donations.index')" :active="['donor.donations.index', 'donor.donations.show']">2. Lacak &amp; Isi Resi</x-side-link>
+                            <x-side-link :href="route('needs.index')" :active="['needs.*']">Lihat Kebutuhan Event</x-side-link>
+                        </div>
                     </div>
-                </div>
-
-                @if($foundation)
+                @elseif($activeWorkspace === 'volunteer')
+                    <div>
+                        <p class="gd-side-heading">Alur Volunteer</p>
+                        <div class="space-y-0.5">
+                            <x-side-link :href="route('volunteer.dashboard')" :active="['volunteer.dashboard']">Ringkasan &amp; Alur</x-side-link>
+                            <x-side-link :href="route('volunteers.index')" :active="['volunteers.*']">1. Cari Peluang Relawan</x-side-link>
+                            <x-side-link :href="route('volunteer.applications.index')" :active="['volunteer.applications.*', 'volunteer.certificates.*']">2. Lamaran &amp; Sertifikat</x-side-link>
+                            <x-side-link :href="route('profile.edit')" :active="['profile.*']">Lengkapi Keahlian</x-side-link>
+                        </div>
+                    </div>
+                @elseif($activeWorkspace === 'foundation' && $foundation)
                     <div>
                         <p class="gd-side-heading truncate" title="{{ $foundation->name }}">{{ $foundation->name }}</p>
                         <div class="space-y-0.5">
-                            <x-side-link :href="route('foundation.dashboard')" :active="['foundation.dashboard']">Ringkasan yayasan</x-side-link>
-                            <x-side-link :href="route('foundation.events.index')" :active="['foundation.events.*', 'foundation.reports.*']">Program &amp; laporan</x-side-link>
-                            <x-side-link :href="route('foundation.shipments.index')" :active="['foundation.shipments.*']">Barang masuk</x-side-link>
-                            <x-side-link :href="route('foundation.volunteers.index')" :active="['foundation.volunteers.*']">Kelola volunteer</x-side-link>
-                            <x-side-link :href="route('foundation.profile')" :active="['foundation.profile']">Profil &amp; legalitas</x-side-link>
+                            <x-side-link :href="route('foundation.dashboard')" :active="['foundation.dashboard']">Ringkasan &amp; Alur</x-side-link>
+                            <x-side-link :href="route('foundation.events.index')" :active="['foundation.events.*', 'foundation.reports.*']">1. Program &amp; Laporan</x-side-link>
+                            <x-side-link :href="route('foundation.shipments.index')" :active="['foundation.shipments.*']">2. Konfirmasi Barang</x-side-link>
+                            <x-side-link :href="route('foundation.volunteers.index')" :active="['foundation.volunteers.*']">3. Kelola Volunteer</x-side-link>
+                            <x-side-link :href="route('foundation.profile')" :active="['foundation.profile']">Profil &amp; Legalitas</x-side-link>
                         </div>
                     </div>
-                @endif
-
-                @if($isHubStaff)
+                @elseif($activeWorkspace === 'warehouse' && $isHubStaff)
                     <div>
-                        <p class="gd-side-heading">Donation Hub</p>
+                        <p class="gd-side-heading">Alur Donation Hub</p>
                         <div class="space-y-0.5">
-                            <x-side-link :href="route('warehouse.dashboard')" :active="['warehouse.dashboard']">Ringkasan hub</x-side-link>
-                            <x-side-link :href="route('warehouse.incoming.index')" :active="['warehouse.incoming.*', 'warehouse.inspections.*']">Paket masuk &amp; inspeksi</x-side-link>
-                            <x-side-link :href="route('warehouse.inventory.index')" :active="['warehouse.inventory.*']">Inventaris stok</x-side-link>
-                            <x-side-link :href="route('warehouse.shipments.index')" :active="['warehouse.shipments.*']">Kirim ke yayasan</x-side-link>
+                            <x-side-link :href="route('warehouse.dashboard')" :active="['warehouse.dashboard']">Ringkasan &amp; Alur</x-side-link>
+                            <x-side-link :href="route('warehouse.incoming.index')" :active="['warehouse.incoming.*', 'warehouse.inspections.*']">1. Terima &amp; Inspeksi</x-side-link>
+                            <x-side-link :href="route('warehouse.inventory.index')" :active="['warehouse.inventory.*']">2. Inventaris Stok</x-side-link>
+                            <x-side-link :href="route('warehouse.shipments.index')" :active="['warehouse.shipments.*']">3. Kirim ke Yayasan</x-side-link>
                         </div>
                     </div>
-                @endif
-
-                @if($isAdmin)
+                @elseif($activeWorkspace === 'admin' && $isAdmin)
                     <div>
-                        <p class="gd-side-heading">Admin platform</p>
+                        <p class="gd-side-heading">Alur Operasional Admin</p>
                         <div class="space-y-0.5">
-                            <x-side-link :href="route('admin.dashboard')" :active="['admin.dashboard']">Ringkasan admin</x-side-link>
-                            <x-side-link :href="route('admin.verifications.index')" :active="['admin.verifications.*']">Pusat verifikasi</x-side-link>
-                            <x-side-link :href="route('admin.allocations.index')" :active="['admin.allocations.*']">Alokasi stok</x-side-link>
-                            <x-side-link :href="route('admin.shipments.index')" :active="['admin.shipments.*']">Distribusi</x-side-link>
-                            <x-side-link :href="route('admin.reports.index')" :active="['admin.reports.*']">Laporan dampak</x-side-link>
-                            <x-side-link :href="route('admin.governance.index')" :active="['admin.governance.*']">Tata kelola &amp; audit</x-side-link>
-                            <x-side-link :href="route('admin.warehouses.index')" :active="['admin.warehouses.*']">Gudang &amp; drop-off</x-side-link>
-                            <x-side-link :href="route('admin.users.index')" :active="['admin.users.*']">Pengguna &amp; peran</x-side-link>
+                            <x-side-link :href="route('admin.dashboard')" :active="['admin.dashboard']">Ringkasan &amp; Alur</x-side-link>
+                            <x-side-link :href="route('admin.verifications.index')" :active="['admin.verifications.*']">1. Pusat Verifikasi</x-side-link>
+                            <x-side-link :href="route('admin.allocations.index')" :active="['admin.allocations.*']">2. Alokasi &amp; Kirim</x-side-link>
+                            <x-side-link :href="route('admin.shipments.index')" :active="['admin.shipments.*']">3. Pantau Distribusi</x-side-link>
+                            <x-side-link :href="route('admin.reports.index')" :active="['admin.reports.*']">4. Audit Laporan Dampak</x-side-link>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="gd-side-heading">Pengaturan Platform</p>
+                        <div class="space-y-0.5">
+                            <x-side-link :href="route('admin.governance.index')" :active="['admin.governance.*']">Pengaduan &amp; Audit</x-side-link>
+                            <x-side-link :href="route('admin.warehouses.index')" :active="['admin.warehouses.*']">Gudang &amp; Drop-off</x-side-link>
+                            <x-side-link :href="route('admin.users.index')" :active="['admin.users.*']">Pengguna &amp; Peran</x-side-link>
                         </div>
                     </div>
                 @endif
@@ -156,12 +217,12 @@
                             <span class="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-blue-600 text-white text-[10px] font-semibold inline-flex items-center justify-center">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>
                         @endif
                     </a>
-                    @unless(request()->routeIs('donor.donations.create'))
-                        <a href="{{ route('donor.donations.create') }}" class="gd-btn-primary text-xs sm:text-sm py-2 px-3 sm:px-4">
-                            <span class="sm:hidden">+ Donasi</span>
-                            <span class="hidden sm:inline">Donasikan Barang</span>
+                    @if($headerCta)
+                        <a href="{{ $headerCta['url'] }}" class="gd-btn-primary text-xs sm:text-sm py-2 px-3 sm:px-4">
+                            <span class="sm:hidden">{{ $headerCta['short'] }}</span>
+                            <span class="hidden sm:inline">{{ $headerCta['label'] }}</span>
                         </a>
-                    @endunless
+                    @endif
                 </div>
             </header>
 
