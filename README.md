@@ -1,6 +1,6 @@
 # GoDonate — Ekosistem Digital Kolaborasi Sosial & Donasi Barang Daerah 3T
 
-GoDonate adalah platform web berbasis **Laravel + Blade + Tailwind CSS v4 + Alpine.js** yang dirancang untuk menghubungkan donatur barang layak pakai, yayasan sosial terverifikasi, dan volunteer dalam satu ekosistem distribusi terpusat (**Centralized Donation Hub**) bagi wilayah Tertinggal, Terdepan, dan Terluar (3T) di Indonesia.
+GoDonate adalah layanan web dengan basis **Laravel + Blade + Tailwind CSS v4 + Alpine.js** yang dirancang untuk menghubungkan 3 pihak yaitu donatur barang, yayasan sosial, dan volunteer dalam satu layanan terpusat dan donasi tersebut diperuntukkan bagi wilayah Tertinggal, Terdepan, dan Terluar (3T) di Indonesia.
 
 ---
 
@@ -32,23 +32,6 @@ GoDonate adalah platform web berbasis **Laravel + Blade + Tailwind CSS v4 + Alpi
 
 ---
 
-## Konfigurasi Database
-
-### Mode Lokal (SQLite — Default Siap Pakai)
-File `.env` dikonfigurasi menggunakan `DB_CONNECTION=sqlite` (`database/database.sqlite`) agar dapat langsung dijalankan dan diuji.
-
-### Mode Produksi / PostgreSQL (Sesuai PRD)
-File `.env.example` telah dikonfigurasi untuk PostgreSQL (`DB_CONNECTION=pgsql`, port `5432`, database `godonate`):
-1. Pastikan server PostgreSQL aktif dan buat database `godonate`.
-2. Jika menggunakan PHP di Windows (XAMPP), aktifkan ekstensi `extension=pdo_pgsql` dan `extension=pgsql` di `php.ini`.
-3. Salin `.env.example` ke `.env`, sesuaikan kredensial PostgreSQL, lalu jalankan:
-   ```bash
-   php artisan key:generate
-   php artisan migrate:fresh --seed
-   ```
-
----
-
 ## Menjalankan Aplikasi Secara Lokal
 
 ```bash
@@ -58,20 +41,3 @@ npm run build
 php artisan migrate:fresh --seed
 php artisan serve
 ```
-
-Untuk menjalankan seluruh pengujian otomatis:
-```bash
-php artisan test
-```
-
----
-
-## Akun Demo (Password semua akun: `password`)
-
-| Peran | Email | Keterangan |
-|---|---|---|
-| Platform Admin | `admin@godonate.id` | Verifikasi yayasan/event/donasi, alokasi stok, audit |
-| Warehouse Operator | `warehouse@godonate.id` | Penerimaan paket, inspeksi fisik, inventaris, dispatch |
-| Admin Yayasan (Terverifikasi) | `yayasan@pelitatimur.org` | Yayasan Pelita Timur NTT |
-| Donatur & Volunteer | `budi@godonate.id` | Multi-peran, memiliki donasi & sertifikat `CERT-2026-0001` |
-| Donatur | `sari@godonate.id` | Memiliki donasi laptop tersedia di hub |

@@ -65,9 +65,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
 
 CREATE INDEX IF NOT EXISTS idx_user_profiles_skills_gin ON user_profiles USING GIN (skills);
 
--- ============================================================================
 -- 2. FRAMEWORK SUPPORT TABLES (CACHE & QUEUE JOBS)
--- ============================================================================
 
 CREATE TABLE IF NOT EXISTS cache (
     key VARCHAR(255) PRIMARY KEY,
@@ -122,9 +120,7 @@ CREATE TABLE IF NOT EXISTS failed_jobs (
 
 CREATE INDEX IF NOT EXISTS idx_failed_jobs_failed_at ON failed_jobs (failed_at);
 
--- ============================================================================
 -- 3. FOUNDATIONS & VERIFICATION DOCUMENTS
--- ============================================================================
 
 CREATE TABLE IF NOT EXISTS foundations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -205,9 +201,7 @@ CREATE TABLE IF NOT EXISTS foundation_media (
 
 CREATE INDEX IF NOT EXISTS idx_foundation_media_foundation_sort ON foundation_media (foundation_id, sort_order);
 
--- ============================================================================
 -- 4. ITEM CATEGORIES, EVENTS & REQUIREMENTS
--- ============================================================================
 
 CREATE TABLE IF NOT EXISTS item_categories (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -293,9 +287,7 @@ CREATE TABLE IF NOT EXISTS event_requirements (
 CREATE INDEX IF NOT EXISTS idx_event_requirements_priority ON event_requirements (priority);
 CREATE INDEX IF NOT EXISTS idx_event_requirements_status ON event_requirements (status);
 
--- ============================================================================
 -- 5. WAREHOUSES, DONATIONS & INVENTORY
--- ============================================================================
 
 CREATE TABLE IF NOT EXISTS warehouses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -441,9 +433,7 @@ CREATE TABLE IF NOT EXISTS inventory_transactions (
 
 CREATE INDEX IF NOT EXISTS idx_inventory_transactions_type ON inventory_transactions (transaction_type);
 
--- ============================================================================
 -- 6. ALLOCATIONS & SHIPMENTS
--- ============================================================================
 
 CREATE TABLE IF NOT EXISTS allocations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -604,9 +594,7 @@ CREATE TABLE IF NOT EXISTS volunteer_certificates (
     CONSTRAINT chk_volunteer_certificates_hours CHECK (volunteer_hours >= 0)
 );
 
--- ============================================================================
 -- 8. IMPACT REPORTS, GOVERNANCE & COMMUNITY
--- ============================================================================
 
 CREATE TABLE IF NOT EXISTS impact_reports (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

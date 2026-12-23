@@ -1,8 +1,3 @@
--- ============================================================================
--- GoDonate - 4 Views, 3 Stored Procedures, dan Query Analitik (PostgreSQL)
--- Jalankan SETELAH 01_godonate_schema.sql dan 03_godonate_seeder.sql
--- ============================================================================
-
 -- 1.1 Active & Published Events Summary with Requirements Fulfillment Progress
 CREATE OR REPLACE VIEW v_active_events_summary AS
 WITH req_stats AS (
@@ -149,9 +144,7 @@ LEFT JOIN event_counts ec ON ec.foundation_id = f.id
 LEFT JOIN impact_agg ia ON ia.foundation_id = f.id
 WHERE f.deleted_at IS NULL;
 
--- ============================================================================
 -- STORED PROCEDURES (PL/pgSQL)
--- ============================================================================
 
 -- SP 1: Mencatat hasil inspeksi fisik barang donasi di gudang hub
 CREATE OR REPLACE PROCEDURE sp_record_donation_inspection(
@@ -393,46 +386,6 @@ BEGIN
     );
 END;
 $$;
-
-/*
-CONTOH EKSEKUSI (jalankan satu per satu; setiap CALL mengubah data)
-
-DO $$
-DECLARE
-    v_item  UUID := (SELECT id FROM donation_items WHERE name = 'Tas Ransel Sekolah Anak' LIMIT 1);
-    v_user  UUID := (SELECT id FROM users WHERE email = 'warehouse@godonate.id');
-    v_hub   UUID := (SELECT id FROM warehouses WHERE code = 'HUB-JKT-01');
-    v_rack  UUID := (SELECT id FROM warehouse_locations WHERE code = 'A-01' LIMIT 1);
-BEGIN
-    CALL sp_record_donation_inspection(
-        v_item, v_user, 15, 'passed', v_hub, v_rack,
-        '15 tas ransel anak kondisi baru dan layak distribusi'
-    );
-END $$;
-
-DO $$
-DECLARE
-    v_event UUID := (SELECT id FROM events WHERE slug = 'kelas-literasi-digital-asmat');
-    v_found UUID := (SELECT id FROM foundations WHERE slug = 'yayasan-cahaya-papua-selatan');
-    v_inv   UUID := (SELECT id FROM inventory_items WHERE inventory_code = 'INV-20260402-LP02');
-    v_req   UUID := (SELECT id FROM event_requirements WHERE item_name = 'Laptop / Notebook Edukasi' LIMIT 1);
-    v_admin UUID := (SELECT id FROM users WHERE email = 'admin@godonate.id');
-BEGIN
-    CALL sp_allocate_inventory_to_event(v_event, v_found, v_inv, v_req, 8, v_admin);
-END $$;
-
-DO $$
-DECLARE
-    v_ship UUID := (SELECT id FROM shipments WHERE shipment_code = 'SHP-20260404-SUM1');
-    v_user UUID := (SELECT id FROM users WHERE email = 'yayasan@pelitatimur.org');
-BEGIN
-    CALL sp_confirm_shipment_delivery(v_ship, v_user, FALSE, NULL);
-END $$;
-*/
-
--- ============================================================================
--- SECTION 2: OPERATIONAL & ANALYTICAL READ QUERIES (EXECUTABLE DIRECTLY)
--- ============================================================================
 
 -- 2.1 Platform-Wide KPI Summary (Landing Page & Admin Dashboard)
 SELECT
